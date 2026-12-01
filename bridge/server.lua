@@ -73,6 +73,26 @@ function Bridge.addMoney(src, amount, account)
     return called and result ~= false
 end
 
+-- Takes money from one account. Only a plain true counts: anything else and nothing may have been taken.
+function Bridge.removeMoney(src, amount, account)
+    if amount <= 0 then return false end
+    local result = safe(function() return kq:RemovePlayerMoney(src, amount, account) end)
+    return result == true
+end
+
+-- Whether the account holds at least amount. nil when the framework can't say.
+function Bridge.canAfford(src, amount, account)
+    local res, called = safe(function() return kq:CanPlayerAfford(src, amount, account) end)
+    if not called or res == nil then return nil end
+    return res == true
+end
+
+-- The character's name, for the tree's leaderboard.
+function Bridge.getName(src)
+    local name = Utils.text(safe(function() return kq:GetPlayerCharacterName(src) end), 48)
+    return name ~= '' and name or Utils.text(GetPlayerName(src), 48)
+end
+
 -- ---------- Notifications / admin ----------
 
 function Bridge.notify(src, message, kind)

@@ -4,6 +4,7 @@ Christmas activities for FiveM, set up in one admin panel.
 
 - **Christmas crackers:** hold one out or leave it on a table, and pull it with another player.
 - **Advent calendar:** every player's own calendar, with 24 doors that really open.
+- **Christmas tree:** a community tree the whole server decorates together, with a chalkboard leaderboard.
 
 | Hold one out | Pull | Snap |
 | --- | --- | --- |
@@ -17,6 +18,7 @@ Christmas activities for FiveM, set up in one admin panel.
 - **Tug of war:** tap to pull the odds your way, or switch to pure luck.
 - **Random contents:** crowns, jokes, confetti, toys, items, money, custom events and jackpots, rolled by the server.
 - **Advent calendar:** players hold it up, the camera moves in, and the door to open glows. Click it and it swings open on the model. Every door has its own prizes or a roll from the calendar's own loot pools, with a bonus for opening all 24.
+- **Christmas tree:** players give money and items to light it up goal by goal: lights, tinsel, presents, then the star. Baubles won from crackers and the calendar hang on it for everyone to see, and the leaderboard is chalked on a board beside it. Everyone who helped collects a reward for each goal, and the top givers get a bonus.
 - **Admin panel:** activities down the side, each with its own tabs. Everything is edited in game.
 - **Your target:** options go through kq_link, so they use the target you already have.
 
@@ -84,6 +86,16 @@ To share one at a table, put it down. The first player targets it, takes an end 
 
 A door opens at midnight on its day. Admins choose whether past doors can still be opened. Progress belongs to the character and starts over every year, so a second calendar never gives a second prize. **Esc** or right click puts it away.
 
+## Christmas tree
+
+An admin places the tree and its chalkboard from the panel. After that:
+
+1. Target the tree and pick **Give to the Christmas tree**. You only see what you have.
+2. Every goal the tree reaches lights a bit more of it up, for everyone.
+3. Target it again and pick **Collect tree rewards** once a goal is reached. Rewards wait for you, so nobody misses out by being offline.
+
+Use a **Tree bauble** near the tree to hang it. Baubles come from crackers and the calendar, and stay on the tree until a new one is started. The event ends when the last goal is reached.
+
 ## Admin panel
 
 `/christmas` opens it. You need the `bakery_christmas.admin` ace, or your license in `Config.Admin.Licenses`. Pick an activity on the left, then a tab.
@@ -109,6 +121,14 @@ A door opens at midnight on its day. Admins choose whether past doors can still 
 - **Loot pools:** the calendar's own, separate from the crackers'.
 - **Settings:** the item, free calendars, catching up, and the clock doors open by.
 
+**Christmas tree**
+
+- **Overview:** how far it's got. **Place** or **Move** the tree and the board by aiming at the ground, like putting a cracker down: scroll turns it, E places it.
+- **Givers:** the top givers and the latest gifts.
+- **Goals:** the points each one needs, what it lights up, and its reward.
+- **Donations:** what players can give and how many points it's worth. Money given leaves the economy.
+- **Loot pools and Settings:** the tree's own pools, the daily limit, baubles, the top bonus, and starting a new tree.
+
 Set **Crown item** to `paper_crown` to also give players their crown as an item. It remembers its colour on inventories that kq_link can pass metadata to, such as ox_inventory.
 
 ## Settings
@@ -126,7 +146,7 @@ Most settings are in the panel. `config.lua` holds what needs a restart, with a 
 
 ### Testing alone
 
-Set `Config.Debug = true` and restart the script. Admins can then use `/crackerdebug`, with a local NPC as the other player, and `/adventdebug`, which pretends it's another day. The commands are listed under `Config.Debug` in `config.lua`.
+Set `Config.Debug = true` and restart the script. Admins can then use `/crackerdebug`, with a local NPC as the other player, `/adventdebug`, which pretends it's another day, and `/treedebug`, which adds points or jumps the tree to a goal. The commands are listed under `Config.Debug` in `config.lua`.
 
 Debug crackers are free and hand out real prizes, so turn it back off on a live server.
 
@@ -139,8 +159,14 @@ AddEventHandler('bakery_christmas:pulled', function(winner, loser, result, crack
 -- server: a calendar door was opened
 AddEventHandler('bakery_christmas:advent:opened', function(player, day, prizes, bonus) end)
 
+-- server: the tree reached a goal. finished: it was the last one
+AddEventHandler('bakery_christmas:tree:stage', function(stage, finished) end)
+
+-- server: a player gave to the tree
+AddEventHandler('bakery_christmas:tree:gave', function(player, donationId, amount, points) end)
+
 -- server: a prize of type "event" named my_prize
-AddEventHandler('bakery_christmas:reward:my_prize', function(player, otherPlayer, prize) end)     -- otherPlayer is nil from the calendar
+AddEventHandler('bakery_christmas:reward:my_prize', function(player, otherPlayer, prize) end)     -- otherPlayer is nil from the calendar and the tree
 ```
 
 Always use `AddEventHandler` for these. `RegisterNetEvent` would let any player trigger the prize from their own client.
@@ -163,6 +189,8 @@ npm run build
 | No target option | Check targeting is set up in kq_link, and stand closer |
 | `/christmas` says you don't have access | Add the ace from step 2 of the install |
 | `/crackerdebug` does nothing | Set `Config.Debug = true` and restart the script |
+| The tree or chalkboard has no collision, or doesn't show | Reconnect to the server, for the same reason |
+| The chalkboard is blank | Get within 30 m of it. The leaderboard is only drawn up close |
 | Every crown item is red | Your inventory isn't passed metadata by kq_link, or the item was spawned in |
 
 ## Moving from bakery_christmascrackers
@@ -177,11 +205,11 @@ Replace the old folder with this one and change these:
 | Your own scripts | `bakery_christmascrackers:` events | `bakery_christmas:` |
 | Admin command | `/crackers` | `/christmas` |
 
-Your crackers, pools, jokes, settings and placed crackers carry over. Add the new `advent_calendar` item from `install`. Don't run both resources: they share props.
+Your crackers, pools, jokes, settings and placed crackers carry over. Add the new `advent_calendar` and `tree_bauble` items from `install`. Don't run both resources: they share props.
 
 ## AI disclaimer
 
-The 3D props, animations and sounds in this resource were generated with AI. They were made by Claude (Anthropic), which wrote the scripts that build them. Item images and catalogue pictures are renders of those props.
+The 3D props, textures, animations and sounds in this resource were generated with AI. They were made by Claude (Anthropic), which wrote the scripts that build them. Item images and catalogue pictures are renders of those props.
 
 ## Contributors
 

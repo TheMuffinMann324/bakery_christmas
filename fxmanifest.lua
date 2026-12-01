@@ -4,13 +4,14 @@ lua54 'yes'
 
 name 'bakery_christmas'
 author 'Bakery'
-description 'Christmas activities - crackers to pull with other players, and an advent calendar with doors that open'
-version '2.0.0'
+description 'Christmas activities - crackers to pull with other players, an advent calendar with doors that open, and a community tree'
+version '2.1.0'
 
 ui_page 'web/dist/index.html'
 
 files {
     'web/dist/index.html',
+    'web/dist/board.html',
     'web/dist/assets/*',
     'web/dist/props/*',
     'web/dist/sounds/*',
@@ -18,6 +19,7 @@ files {
 
 data_file 'DLC_ITYP_REQUEST' 'stream/bcc_props.ytyp'
 data_file 'DLC_ITYP_REQUEST' 'stream/bad_props.ytyp'
+data_file 'DLC_ITYP_REQUEST' 'stream/bct_props.ytyp'
 
 shared_scripts {
     '@ox_lib/init.lua',
@@ -25,6 +27,7 @@ shared_scripts {
     'shared/utils.lua',
     'shared/props.lua',
     'shared/advent.lua',
+    'shared/tree.lua',
 }
 
 client_scripts {
@@ -37,6 +40,7 @@ client_scripts {
     'client/crackers/placed.lua',
     'client/crackers/debug.lua',
     'client/advent.lua',
+    'client/tree.lua',
     'client/main.lua',
 }
 
@@ -51,6 +55,8 @@ server_scripts {
     'server/crackers/debug.lua',
     'server/advent/data.lua',
     'server/advent/advent.lua',
+    'server/tree/data.lua',
+    'server/tree/tree.lua',
     'server/admin.lua',
     'server/main.lua',
 }

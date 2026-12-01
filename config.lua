@@ -22,6 +22,11 @@ Config.AdventDebugCommand = 'adventdebug'   -- admins only
 --   /adventdebug <day>                 pretend it's that day of December, for you only. No day: back to the real date
 --   /adventdebug reset                 shut all of your own doors
 --   /adventdebug item                  a calendar
+Config.TreeDebugCommand = 'treedebug'       -- admins only
+--   /treedebug add <points>            adds points to the tree as if you gave them (they count for you)
+--   /treedebug stage <n>               jumps the tree to goal n (0 = bare)
+--   /treedebug bauble                  a bauble
+--   /treedebug new                     a fresh tree: every point, bauble and reward claimed so far is left behind
 
 -- ============================================================
 -- Admins
@@ -73,6 +78,14 @@ Config.Confetti = {
     ptfx = true,                    -- also play the game's own confetti burst and sparks
 }
 
+Config.Tree = {
+    distance = 300.0,               -- the tree is spawned (locally) this close
+    baubleDistance = 90.0,          -- and the baubles on it this close
+    boardDistance = 30.0,           -- the leaderboard is drawn on the chalkboard this close
+    reach = 6.0,                   -- how close to the trunk you have to be to give, hang a bauble or collect
+    hang = { dict = 'mp_common', clip = 'givetake1_a', ms = 1300 },
+}
+
 Config.Animations = {
     dict = 'bcc_anims',             -- stream/bcc_anims.ycd (made for both freemode skeletons)
     place = { dict = 'anim@mp_snowball', clip = 'pickup_snowball', ms = 900 },
@@ -94,6 +107,12 @@ Config.Text = {
     adventGiven = 'Here\'s your advent calendar. Use it to hold it up.', adventClaimed = 'You\'ve already had your free calendar this year.',
     adventBonus = '%s opened every door of their advent calendar!',
     jackpot = '%s just won %s from a Christmas cracker!', vehicle = 'Get out of the vehicle first.',
+    treeGive = 'Give to the Christmas tree', treeCollect = 'Collect tree rewards', treeHang = 'Hang a bauble',
+    treeOff = 'The Christmas tree is switched off.', treeNone = 'There\'s no Christmas tree up yet.', treeFar = 'Get closer to the Christmas tree.',
+    treeDone = 'The tree is finished! Thank you for helping.', treeFull = 'There\'s no room left on the tree.', treeHung = 'You hung a bauble on the tree.',
+    treeCap = 'You\'ve given as much as you can today.', treeNoMoney = 'You can\'t afford that.', treeNoItem = 'You don\'t have enough of that.',
+    treeGave = 'Thank you! That\'s %d points for the tree.', treeNothing = 'Nothing for you to collect yet.', treeCollected = 'You collected %d tree reward(s).',
+    treeStage = 'The Christmas tree reached %s!', treeStar = 'The Christmas tree is finished! Everyone who helped can collect a reward there.',
 }
 
 -- ============================================================
@@ -139,12 +158,14 @@ Config.Defaults.pools = {
         { type = 'item', item = 'cracker_cards',   label = 'Mini cards',     min = 1, max = 1, weight = 15, to = 'winner', prop = 'cards',   jackpot = false },
         { type = 'item', item = 'cracker_whistle', label = 'Whistle',        min = 1, max = 1, weight = 15, to = 'winner', prop = 'whistle', jackpot = false },
         { type = 'money', item = 'cash',           label = 'A few dollars',  min = 5, max = 50, weight = 10, to = 'winner', prop = 'gift',   jackpot = false },
+        { type = 'item', item = 'tree_bauble',     label = 'Tree bauble',    min = 1, max = 2, weight = 15, to = 'both',   prop = 'gift',    jackpot = false },
     } },
     { id = 'party', label = 'Party', crownChance = 100, crownFor = 'both', jokeChance = 100, confettiChance = 100, minDraws = 1, maxDraws = 1, rewards = {
         { type = 'item', item = 'cracker_yoyo',    label = 'Yo-yo',          min = 1, max = 1, weight = 30, to = 'winner', prop = 'yoyo',    jackpot = false },
         { type = 'item', item = 'cracker_whistle', label = 'Whistle',        min = 1, max = 1, weight = 30, to = 'both',   prop = 'whistle', jackpot = false },
         { type = 'money', item = 'cash',           label = 'Party money',    min = 20, max = 120, weight = 25, to = 'winner', prop = 'gift', jackpot = false },
         { type = 'nothing', item = '',             label = 'Nothing at all', min = 1, max = 1, weight = 15, to = 'winner', prop = '',        jackpot = false },
+        { type = 'item', item = 'tree_bauble',     label = 'Tree bauble',    min = 1, max = 3, weight = 20, to = 'both',   prop = 'gift',    jackpot = false },
     } },
     { id = 'luxury', label = 'Luxury', crownChance = 100, crownFor = 'both', jokeChance = 60, confettiChance = 100, minDraws = 1, maxDraws = 2, rewards = {
         { type = 'money', item = 'cash',           label = 'Cash envelope',  min = 250, max = 1000, weight = 55, to = 'winner', prop = 'gift', jackpot = false },
@@ -193,6 +214,7 @@ Config.Defaults.adventPools = {
         { type = 'item', item = 'cracker_candy',  label = 'Candy cane cracker', min = 1, max = 2, weight = 25 },
         { type = 'item', item = 'cracker_yoyo',   label = 'Yo-yo',           min = 1, max = 1, weight = 15 },
         { type = 'money', item = 'cash',          label = 'Pocket money',    min = 50, max = 200, weight = 30 },
+        { type = 'item', item = 'tree_bauble',    label = 'Tree bauble',     min = 1, max = 3, weight = 25 },
     } },
     { id = 'big', label = 'Big surprises', rewards = {
         { type = 'item', item = 'cracker_gold',   label = 'Luxury cracker',  min = 1, max = 2, weight = 40 },
@@ -217,3 +239,53 @@ Config.Defaults.adventDoors[25] = { day = 25, type = 'prizes', pool = '', draws 
     { type = 'money', item = 'cash', label = 'Every door bonus', amount = 10000 },
     { type = 'item', item = 'cracker_ring', label = 'Ruby ring', amount = 1 },
 } }
+
+-- ---------- community Christmas tree ----------
+-- One tree for the whole server. Players give items and money for points; every goal reached lights the tree up a
+-- stage, and the last one finishes it. Rewards are collected at the tree, so nobody misses out by being offline.
+
+Config.Defaults.treeSettings = {
+    enabled = true,
+    baubleItem = 'tree_bauble',     -- usable near the tree to hang it ('' = no baubles)
+    baublePoints = 25,              -- points for hanging one (these don't count towards the daily limit)
+    dailyCap = 5000,                -- most points one character can give a day (0 = no limit)
+    minPoints = 100,                -- points a character needs to collect the goals' rewards
+    topCount = 3,                   -- this many top givers also get the top bonus once the tree is finished
+    announce = true,                -- tell everyone when a goal is reached
+    -- the top bonus. type 'prizes' gives everything listed, 'pool' draws from one of the tree's loot pools
+    top = { type = 'prizes', pool = '', draws = 1, prizes = {
+        { type = 'money', item = 'cash', label = 'Top giver bonus', amount = 25000 },
+        { type = 'item', item = 'cracker_ring', label = 'Ruby ring', amount = 1 },
+    } },
+}
+
+-- points: the tree's total that reaches this goal. part: what lights up (lights, tinsel, presents, star or '').
+-- The last goal finishes the tree. reward: what everyone with minPoints collects for it.
+Config.Defaults.treeGoals = {
+    { id = 'lights',   label = 'The lights',   points = 5000,  part = 'lights',   reward = { type = 'pool', pool = 'thanks', draws = 1, prizes = {} } },
+    { id = 'tinsel',   label = 'The tinsel',   points = 15000, part = 'tinsel',   reward = { type = 'pool', pool = 'thanks', draws = 1, prizes = {} } },
+    { id = 'presents', label = 'The presents', points = 30000, part = 'presents', reward = { type = 'pool', pool = 'thanks', draws = 2, prizes = {} } },
+    { id = 'star',     label = 'The star',     points = 50000, part = 'star',     reward = { type = 'prizes', pool = '', draws = 1, prizes = {
+        { type = 'money', item = 'cash', label = 'Christmas spirit', amount = 2500 },
+        { type = 'item', item = 'cracker_gold', label = 'Luxury cracker', amount = 2 },
+    } } },
+}
+
+-- What players can give. type item or money (item = the account). Every `unit` given is worth `points`, and one gift
+-- is at most `max` units. Nothing the tree rewards can be given back to it.
+Config.Defaults.treeDonations = {
+    { id = 'cash',  type = 'money', item = 'cash',          label = 'Cash',              unit = 100, points = 10, max = 100 },
+    { id = 'bank',  type = 'money', item = 'bank',          label = 'Bank transfer',     unit = 100, points = 10, max = 250 },
+    { id = 'red',   type = 'item',  item = 'cracker_red',   label = 'Classic cracker',   unit = 1,   points = 40, max = 20 },
+    { id = 'green', type = 'item',  item = 'cracker_green', label = 'Tartan cracker',    unit = 1,   points = 40, max = 20 },
+    { id = 'blue',  type = 'item',  item = 'cracker_blue',  label = 'Snowflake cracker', unit = 1,   points = 40, max = 20 },
+}
+
+-- The tree's own loot pools.
+Config.Defaults.treePools = {
+    { id = 'thanks', label = 'Thank you', rewards = {
+        { type = 'money', item = 'cash',        label = 'Thank you money', min = 250, max = 1000, weight = 40 },
+        { type = 'item', item = 'cracker_gold', label = 'Luxury cracker',  min = 1, max = 1, weight = 30 },
+        { type = 'item', item = 'tree_bauble',  label = 'Tree bauble',     min = 1, max = 3, weight = 30 },
+    } },
+}

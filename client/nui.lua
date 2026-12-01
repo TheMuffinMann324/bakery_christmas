@@ -62,6 +62,13 @@ local function setAdmin(open)
     Nui.send('admin', { open = open })
 end
 
+-- Steps the panel aside without closing it (it keeps its page and tab), so the admin can aim at the world.
+function Nui.hideAdmin(hidden)
+    if not Nui.admin then return end
+    SetNuiFocus(not hidden, not hidden)
+    Nui.send('adminHide', { hidden = hidden })
+end
+
 RegisterNetEvent(RES .. ':client:openAdmin', function()
     if source == 65535 then setAdmin(true) end
 end)

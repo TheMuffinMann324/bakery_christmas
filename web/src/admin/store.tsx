@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { call } from '@/lib/nui'
-import { list, type AdminData, type AdventDoor, type AdventPool, type LiveData, type Pool, type Recent } from '@/lib/types'
+import { list, type AdminData, type AdventDoor, type AdventPool, type LiveData, type Pool, type Recent, type RewardSet, type TreeGoal, type TreeLiveData, type TreeSettings } from '@/lib/types'
 import { toast } from '@/components/common'
 
-type Section = 'settings' | 'crackers' | 'pools' | 'jokes' | 'adventSettings' | 'adventDoors' | 'adventPools'
+type Section = 'settings' | 'crackers' | 'pools' | 'jokes' | 'adventSettings' | 'adventDoors' | 'adventPools' | 'treeSettings' | 'treeGoals' | 'treeDonations' | 'treePools'
 
 interface Ctx {
   data: AdminData
@@ -19,12 +19,25 @@ function live(l: LiveData): LiveData {
   return { ...l, placed: list(l?.placed), active: list(l?.active), recent: list<Recent>(l?.recent).map((r) => ({ ...r, prizes: list(r.prizes) })) }
 }
 
+function reward(r: RewardSet | undefined): RewardSet {
+  return { type: r?.type ?? 'prizes', pool: r?.pool ?? '', draws: r?.draws ?? 1, prizes: list(r?.prizes) }
+}
+
+export function treeLive(t: TreeLiveData | undefined): TreeLiveData {
+  return { ...(t as TreeLiveData), top: list(t?.top), recent: list(t?.recent) }
+}
+
 function normalise(d: AdminData): AdminData {
   return {
     ...d, live: live(d.live), crackers: list(d.crackers), jokes: list(d.jokes),
     adventDoors: list<AdventDoor>(d.adventDoors).map((x) => ({ ...x, prizes: list(x.prizes) })),
     adventPools: list<AdventPool>(d.adventPools).map((x) => ({ ...x, rewards: list(x.rewards) })),
     pools: list<Pool>(d.pools).map((p) => ({ ...p, rewards: list(p.rewards) })),
+    treeGoals: list<TreeGoal>(d.treeGoals).map((g) => ({ ...g, reward: reward(g.reward) })),
+    treeDonations: list(d.treeDonations),
+    treePools: list<AdventPool>(d.treePools).map((x) => ({ ...x, rewards: list(x.rewards) })),
+    treeSettings: d.treeSettings ? { ...d.treeSettings, top: reward(d.treeSettings.top) } : (undefined as unknown as TreeSettings),
+    tree: treeLive(d.tree),
   }
 }
 

@@ -1,9 +1,9 @@
 // The advent calendar's tabs.
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { CalendarDays, DoorOpen, Eye, Gift, PackagePlus, Plus, RotateCcw, Trash2, Trophy, Users } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { call } from '@/lib/nui'
-import { type AdventDoor, type AdventLiveData, type AdventPool, type AdventPrize, type AdventSettings, type PoolReward, type RewardType } from '@/lib/types'
+import { type AdventDoor, type AdventLiveData, type AdventPool, type AdventPrize, type AdventSettings, type PoolReward, type RewardSet, type RewardType } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
@@ -115,9 +115,6 @@ function DoorEditor({ door, pools, onBack, onStep, onChange, onCopy }: {
   door: AdventDoor; pools: AdventPool[]; onBack: () => void; onStep: (n: number) => void; onChange: (fn: (d: AdventDoor) => void) => void; onCopy: () => void
 }) {
   const bonus = door.day === 25
-  const cols = '36px 100px minmax(0,1fr) minmax(0,1fr) 90px 32px'
-  const set = (i: number, fn: (p: AdventPrize) => void) => onChange((d) => fn(d.prizes[i]))
-  const missing = door.type === 'prizes' ? unnamed(door.prizes) : 0
   return (
     <div>
       <EditorHeader back="All doors" onBack={onBack} title={bonus ? 'Bonus for every door' : `Door ${door.day}`} meta={bonus ? 'Paid once, on top of the last door' : `${door.day} December`}
@@ -126,21 +123,36 @@ function DoorEditor({ door, pools, onBack, onStep, onChange, onCopy }: {
         <Button size="sm" variant="ghost" disabled={door.day >= 25} onClick={() => onStep(1)}>Next</Button>
         {!bonus && door.day < 24 && <Button size="sm" variant="secondary" onClick={onCopy}>Copy to later doors</Button>}
       </EditorHeader>
+      <RewardFields reward={door} pools={pools} onChange={onChange}
+        extra={<Row title="Message" text="Shown on the prize card" wide><TextField value={door.note} maxLength={120} placeholder="Optional" onChange={(v) => onChange((d) => { d.note = v })} /></Row>} />
+    </div>
+  )
+}
+
+/** What something gives: a list of set prizes, or draws from a loot pool. Used by calendar doors and the tree's rewards. */
+export function RewardFields<R extends RewardSet>({ reward, pools, onChange, extra, empty }: {
+  reward: R; pools: AdventPool[]; onChange: (fn: (r: R) => void) => void; extra?: ReactNode; empty?: string
+}) {
+  const cols = '36px 100px minmax(0,1fr) minmax(0,1fr) 90px 32px'
+  const set = (i: number, fn: (p: AdventPrize) => void) => onChange((d) => fn(d.prizes[i]))
+  const missing = reward.type === 'prizes' ? unnamed(reward.prizes) : 0
+  return (
+    <>
       <div className="mb-5 divide-y divide-white/[0.04] overflow-hidden rounded-lg border border-white/[0.06] bg-white/[0.025]">
-        <Row title="Gives" text={door.type === 'prizes' ? 'Everything in the list below, the same for everyone' : 'Random prizes from one of the calendar\'s loot pools'} wide>
-          <Segmented value={door.type} onChange={(v) => onChange((d) => { d.type = v; if (v === 'pool' && !d.pool) d.pool = pools[0]?.id ?? '' })} options={[{ value: 'prizes', label: 'Set prizes' }, { value: 'pool', label: 'Loot pool' }]} />
+        <Row title="Gives" text={reward.type === 'prizes' ? 'Everything in the list below, the same for everyone' : 'Random prizes from a loot pool'} wide>
+          <Segmented value={reward.type} onChange={(v) => onChange((d) => { d.type = v; if (v === 'pool' && !d.pool) d.pool = pools[0]?.id ?? '' })} options={[{ value: 'prizes', label: 'Set prizes' }, { value: 'pool', label: 'Loot pool' }]} />
         </Row>
-        {door.type === 'pool' && <Row title="Loot pool" wide>{pools.length ? <SelectField value={pools.some((p) => p.id === door.pool) ? door.pool : ''} onChange={(v) => onChange((d) => { d.pool = v })} options={pools.map((p) => ({ value: p.id, label: p.label }))} /> : <span className="text-[12px] text-warn">Make a pool first</span>}</Row>}
-        {door.type === 'pool' && <Row title="Prizes drawn" text="Always different ones"><Stepper value={door.draws} onChange={(v) => onChange((d) => { d.draws = v })} step={1} min={1} max={5} /></Row>}
-        <Row title="Message" text="Shown on the prize card" wide><TextField value={door.note} maxLength={120} placeholder="Optional" onChange={(v) => onChange((d) => { d.note = v })} /></Row>
+        {reward.type === 'pool' && <Row title="Loot pool" wide>{pools.length ? <SelectField value={pools.some((p) => p.id === reward.pool) ? reward.pool : ''} onChange={(v) => onChange((d) => { d.pool = v })} options={pools.map((p) => ({ value: p.id, label: p.label }))} /> : <span className="text-[12px] text-warn">Make a pool first</span>}</Row>}
+        {reward.type === 'pool' && <Row title="Prizes drawn" text="Always different ones"><Stepper value={reward.draws} onChange={(v) => onChange((d) => { d.draws = v })} step={1} min={1} max={5} /></Row>}
+        {extra}
       </div>
       {missing > 0 && <Warning>{missing} {missing === 1 ? 'prize has' : 'prizes have'} no name yet and won't be saved.</Warning>}
-      {door.type === 'prizes' && (
+      {reward.type === 'prizes' && (
         <>
           <div className="overflow-x-auto rounded-lg border border-white/[0.06] bg-black/20"><div className="min-w-[720px]">
             <div className="grid items-center gap-2 border-b border-white/[0.06] px-3 py-2 text-[9.5px] font-extrabold tracking-[0.12em] text-white/35 uppercase" style={{ gridTemplateColumns: cols }}><span /><span>Gives</span><span>Name</span><span>Label</span><span>Amount</span><span /></div>
-            {door.prizes.length === 0 && <div className="px-4 py-6 text-center text-[11.5px] text-white/35">Nothing yet. They'd only find the chocolate.</div>}
-            {door.prizes.map((p, i) => (
+            {reward.prizes.length === 0 && <div className="px-4 py-6 text-center text-[11.5px] text-white/35">{empty ?? 'Nothing yet. They\'d only find the chocolate.'}</div>}
+            {reward.prizes.map((p, i) => (
               <div key={i} className="grid items-center gap-2 border-b border-white/[0.04] px-3 py-2 last:border-0" style={{ gridTemplateColumns: cols }}>
                 <ItemImage item={p.item} type={p.type} label={p.label} className="size-9" />
                 <SelectField value={p.type} options={TYPES} onChange={(v) => set(i, (x) => changeType(x, v as RewardType))} />
@@ -151,29 +163,37 @@ function DoorEditor({ door, pools, onBack, onStep, onChange, onCopy }: {
               </div>
             ))}
           </div></div>
-          <Button size="sm" variant="secondary" className="mt-3" disabled={door.prizes.length >= 8} onClick={() => onChange((d) => { d.prizes.push({ type: 'item', item: '', label: 'New prize', amount: 1 }) })}><Plus /> Add prize</Button>
+          <Button size="sm" variant="secondary" className="mt-3" disabled={reward.prizes.length >= 8} onClick={() => onChange((d) => { d.prizes.push({ type: 'item', item: '', label: 'New prize', amount: 1 }) })}><Plus /> Add prize</Button>
         </>
       )}
-    </div>
+    </>
   )
 }
 
 // ---------- loot pools ----------
 
 export function AdventPools() {
+  const { data } = useAdmin()
+  const usedBy = (id: string) => data.adventDoors.filter((d) => d.type === 'pool' && d.pool === id).map((d) => (d.day === 25 ? 'bonus' : `door ${d.day}`))
+  return <LootPools section="adventPools" usedBy={usedBy} what="calendar loot pools" text="For doors that give something random. These belong to the calendar; crackers have their own." empty="No pools. Doors can still have set prizes." />
+}
+
+/** An activity's own loot pools (calendar, tree). usedBy: what draws from a pool, for the list and the warning. */
+export function LootPools({ section, usedBy, text, what, empty }: {
+  section: 'adventPools' | 'treePools'; usedBy: (id: string) => string[]; text: string; what: string; empty: string
+}) {
   const { data, save, reset } = useAdmin()
-  const { draft, dirty, update, discard } = useDraft(data.adventPools)
+  const { draft, dirty, update, discard } = useDraft(data[section])
   const [open, setOpen] = useState<string | null>(null)
   const current = draft.find((p) => p.id === open)
-  const usedBy = (id: string) => data.adventDoors.filter((d) => d.type === 'pool' && d.pool === id).map((d) => (d.day === 25 ? 'bonus' : String(d.day)))
   const cols = 'minmax(0,1fr) 90px minmax(0,1.4fr) 20px'
-  const bar = <SaveBar dirty={dirty} onDiscard={() => { if (open && !data.adventPools.some((p) => p.id === open)) setOpen(null); discard() }} onSave={() => save('adventPools', draft)} />
+  const bar = <SaveBar dirty={dirty} onDiscard={() => { if (open && !data[section].some((p) => p.id === open)) setOpen(null); discard() }} onSave={() => save(section, draft)} />
   if (current) {
     const used = usedBy(current.id)
     return (
       <div>
-        <EditorHeader back="All pools" onBack={() => setOpen(null)} title={current.label} meta={used.length ? `Behind ${used.length === 1 ? 'door' : 'doors'} ${used.join(', ')}` : 'Not behind any door yet'}
-          onDelete={() => { setOpen(null); update((d) => d.filter((p) => p.id !== current.id)) }} deleteText={used.length ? 'The doors using it would be empty until you pick another pool.' : undefined}
+        <EditorHeader back="All pools" onBack={() => setOpen(null)} title={current.label} meta={used.length ? `Used by ${used.join(', ')}` : 'Not used yet'}
+          onDelete={() => { setOpen(null); update((d) => d.filter((p) => p.id !== current.id)) }} deleteText={used.length ? 'What uses it would give nothing until you pick another pool.' : undefined}
           badge={<span className="flex size-10 items-center justify-center rounded-md bg-white/[0.06] text-white/60"><Gift className="size-5" /></span>}>
           <Input className={cn(control, 'w-[200px]')} value={current.label} maxLength={48} aria-label="Pool name" onChange={(e) => update((d) => { const p = d.find((x) => x.id === current.id); if (p) p.label = e.target.value })} />
         </EditorHeader>
@@ -184,16 +204,16 @@ export function AdventPools() {
   }
   return (
     <div>
-      <Toolbar text="For doors that give something random. These belong to the calendar; crackers have their own.">
-        <DefaultsButton what="calendar loot pools" onReset={() => reset('adventPools')} />
+      <Toolbar text={text}>
+        <DefaultsButton what={what} onReset={() => reset(section)} />
         <Button size="sm" onClick={() => { const id = newId('pool'); update((d) => { d.push({ id, label: 'New pool', rewards: [] }) }); setOpen(id) }}><Plus /> New pool</Button>
       </Toolbar>
-      <ListCard cols={cols} head={['Pool', 'Prizes', 'Behind doors', '']} count={draft.length} empty="No pools. Doors can still have set prizes.">
+      <ListCard cols={cols} head={['Pool', 'Prizes', 'Used by', '']} count={draft.length} empty={empty}>
         {draft.map((p) => (
           <ListRow key={p.id} cols={cols} onOpen={() => setOpen(p.id)}>
             <Cell title={p.label} />
             <span className="tnum text-[13px] font-bold">{p.rewards.length}</span>
-            <span className="truncate text-[12px] text-white/45">{usedBy(p.id).join(', ') || 'None'}</span>
+            <span className="truncate text-[12px] text-white/45">{usedBy(p.id).join(', ') || 'Nothing'}</span>
             <OpenChevron />
           </ListRow>
         ))}

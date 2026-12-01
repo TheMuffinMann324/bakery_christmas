@@ -19,13 +19,14 @@ end
 -- Every object made here is remembered, so stopping the resource can't leave any behind.
 local made = {}
 
-function World.spawn(model, pos, alpha)
+-- solid: keeps the model's collision. Switching it off and on again can leave a frozen prop without any.
+function World.spawn(model, pos, alpha, solid)
     local hash = World.loadModel(model)
     if not hash then return nil end
     local e = CreateObjectNoOffset(hash, pos.x, pos.y, pos.z, false, false, false)
     SetModelAsNoLongerNeeded(hash)
     if e == 0 then return nil end
-    SetEntityCollision(e, false, false)
+    if not solid then SetEntityCollision(e, false, false) end
     FreezeEntityPosition(e, true)
     if alpha then SetEntityAlpha(e, alpha, false) end
     made[e] = true

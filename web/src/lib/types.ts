@@ -31,7 +31,8 @@ export interface LiveData {
 export interface DebugState { on: boolean; outcome: 'random' | 'win' | 'lose'; npc: 'easy' | 'normal' | 'hard'; jackpot: boolean; pay: boolean }
 
 export interface AdminData { settings: Settings; crackers: Cracker[]; pools: Pool[]; jokes: Joke[]; live: LiveData; debug: DebugState; debugAllowed: boolean
-  adventSettings: AdventSettings; adventDoors: AdventDoor[]; adventPools: AdventPool[]; advent: AdventLiveData }
+  adventSettings: AdventSettings; adventDoors: AdventDoor[]; adventPools: AdventPool[]; advent: AdventLiveData
+  treeSettings: TreeSettings; treeGoals: TreeGoal[]; treeDonations: TreeDonation[]; treePools: AdventPool[]; tree: TreeLiveData }
 
 // ---------- advent calendar ----------
 
@@ -39,8 +40,10 @@ export interface AdventSettings {
   enabled: boolean; item: string; catchUp: 'always' | 'days' | 'never'; catchUpDays: number; lastDay: number; hourOffset: number; freeClaim: boolean; announceBonus: boolean
 }
 export interface AdventPrize { type: RewardType; item: string; label: string; amount: number }
+/** What something gives: set prizes, or draws from a loot pool. */
+export interface RewardSet { type: 'prizes' | 'pool'; pool: string; draws: number; prizes: AdventPrize[] }
 /** day 25 is the bonus for opening all of them */
-export interface AdventDoor { day: number; type: 'prizes' | 'pool'; pool: string; draws: number; prizes: AdventPrize[]; note: string }
+export interface AdventDoor extends RewardSet { day: number; note: string }
 export interface PoolReward { type: RewardType; item: string; label: string; min: number; max: number; weight: number }
 export interface AdventPool { id: string; label: string; rewards: PoolReward[] }
 export interface AdventLiveData { doors: number[]; finished: number; players: number; today: number; day: number; left: number; open: number; debugDay?: number | null }
@@ -57,4 +60,30 @@ export interface ResultState {
 /** Lua sends an empty table as {} - turn anything that isn't a list into one. */
 export function list<T>(v: unknown): T[] {
   return Array.isArray(v) ? (v as T[]) : []
+}
+
+// ---------- community tree ----------
+
+export const TREE_PARTS = ['lights', 'tinsel', 'presents', 'star'] as const
+export type TreePart = (typeof TREE_PARTS)[number] | ''
+export const TREE_PART_LABEL: Record<string, string> = { lights: 'Lights', tinsel: 'Tinsel', presents: 'Presents', star: 'Star', '': 'Nothing new' }
+
+export interface TreeSettings {
+  enabled: boolean; baubleItem: string; baublePoints: number; dailyCap: number; minPoints: number; topCount: number; announce: boolean; top: RewardSet
+}
+export interface TreeGoal { id: string; label: string; points: number; part: TreePart; reward: RewardSet }
+export interface TreeDonation { id: string; type: 'item' | 'money'; item: string; label: string; unit: number; points: number; max: number }
+export interface TreeSpot { x: number; y: number; z: number; h: number }
+export interface TreeLiveData {
+  round: number; total: number; stage: number; ended: boolean; givers: number; baubles: number; slots: number
+  top: { name: string; points: number }[]; recent: { at: number; name: string; what: string; points: number }[]
+  tree: TreeSpot | false; board: TreeSpot | false; serverTime: number
+}
+
+/** What the giving window is sent: only the donations the player has, max = the most units they can give. */
+export interface TreeView {
+  total: number; stage: number; ended: boolean
+  goals: { label: string; points: number }[]
+  donations: { id: string; type: 'item' | 'money'; item?: string; label: string; unit: number; points: number; max: number }[]
+  mine: { today: number; cap: number }
 }

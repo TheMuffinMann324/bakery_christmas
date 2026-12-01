@@ -25,7 +25,7 @@ function Crackers.busy(src)
     local ped = Crackers.ped(src)
     if not ped or GetEntityHealth(ped) <= 100 or not Bridge.canUse(src) then return T.notNow end
     if GetVehiclePedIsIn(ped, false) ~= 0 then return T.vehicle end
-    if Pulls.bySource[src] or Advent.sessions[src] then return T.notNow end
+    if Pulls.bySource[src] or Advent.sessions[src] or Tree.busy(src) then return T.notNow end
 end
 
 -- Why a player can't use crackers right now, or nil.

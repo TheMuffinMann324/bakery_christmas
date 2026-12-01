@@ -20,7 +20,8 @@ end
 
 H.getData = function(src)
     return { debugAllowed = Config.Debug == true, debug = Debug.view(src), settings = Data.settings, crackers = Data.crackers, pools = Data.pools, jokes = Data.jokes,
-        adventSettings = Data.adventSettings, adventDoors = Data.adventDoors, adventPools = Data.adventPools, live = live(), advent = Advent.admin.adventLive(src) }
+        adventSettings = Data.adventSettings, adventDoors = Data.adventDoors, adventPools = Data.adventPools, live = live(), advent = Advent.admin.adventLive(src),
+        treeSettings = Data.treeSettings, treeGoals = Data.treeGoals, treeDonations = Data.treeDonations, treePools = Data.treePools, tree = Tree.admin.treeLive() }
 end
 
 H.live = live
@@ -28,7 +29,8 @@ H.live = live
 local function changed(section, value)
     if value == nil then return fail('Could not save that.') end
     if section == 'settings' then TriggerClientEvent('bakery_christmas:client:settings', -1, Data.public()) end
-    if section == 'crackers' or section == 'settings' or section == 'adventSettings' then RegisterItems() end
+    if section == 'crackers' or section == 'settings' or section == 'adventSettings' or section == 'treeSettings' then RegisterItems() end
+    if section == 'treeGoals' or section == 'treeSettings' then Tree.changed() end
     return { ok = true, value = value }
 end
 
@@ -43,6 +45,7 @@ local function clash(section, value)
     local function get(s) if s == section then return value end return Data[s] end
     add('settings', get('settings').crownItem)
     add('adventSettings', get('adventSettings').item)
+    add('treeSettings', get('treeSettings').baubleItem)
     for _, c in ipairs(get('crackers')) do add('crackers', type(c) == 'table' and c.item) end
     for _, b in ipairs(Config.Boxes) do used[b.item] = true end
     for _, item in ipairs(names) do
@@ -51,10 +54,34 @@ local function clash(section, value)
     end
 end
 
+-- Nothing the tree hands out can be given back to it for points.
+local TREE = { treeSettings = true, treeGoals = true, treeDonations = true, treePools = true }
+local function loop(section, value)
+    if not TREE[section] or type(value) ~= 'table' then return nil end
+    local function get(s) if s == section then return value end return Data[s] end
+    local function rows(t) return type(t) == 'table' and t or {} end
+    local given = {}
+    for _, d in ipairs(rows(get('treeDonations'))) do
+        if type(d) == 'table' and d.type ~= 'money' and type(d.item) == 'string' then given[Utils.text(d.item, 64)] = true end
+    end
+    local function check(list)
+        for _, p in ipairs(rows(list)) do
+            if type(p) == 'table' and p.type == 'item' and given[p.item] then return p.item end
+        end
+    end
+    local settings = get('treeSettings')
+    local found = check(type(settings) == 'table' and type(settings.top) == 'table' and settings.top.prizes)
+    for _, g in ipairs(rows(get('treeGoals'))) do found = found or check(type(g) == 'table' and type(g.reward) == 'table' and g.reward.prizes) end
+    for _, pool in ipairs(rows(get('treePools'))) do found = found or check(type(pool) == 'table' and pool.rewards) end
+    return found
+end
+
 H.save = function(_, p)
     if type(p) ~= 'table' then return fail('Bad request.') end
     local taken = clash(p.section, p.value)
     if taken then return fail(('%s is already used for something else.'):format(taken)) end
+    local back = loop(p.section, p.value)
+    if back then return fail(('%s is a tree reward, so it can\'t be given to the tree too.'):format(back)) end
     return changed(p.section, Data.save(p.section, p.value))
 end
 

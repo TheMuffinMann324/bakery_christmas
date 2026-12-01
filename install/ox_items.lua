@@ -7,6 +7,7 @@
     ['cracker_box'] = { label = 'Box of crackers', weight = 500, stack = true, close = true, consume = 0, server = { export = 'bakery_christmas.use' }, description = 'Six Christmas crackers.' },
     ['paper_crown'] = { label = 'Paper crown', weight = 10, stack = true, close = true, consume = 0, server = { export = 'bakery_christmas.use' }, description = 'One size fits nobody.' },
     ['advent_calendar'] = { label = 'Advent calendar', weight = 400, stack = true, close = true, consume = 0, server = { export = 'bakery_christmas.use' }, description = 'Twenty-four doors, one a day. Use it to hold it up.' },
+    ['tree_bauble'] = { label = 'Tree bauble', weight = 20, stack = true, close = true, consume = 0, server = { export = 'bakery_christmas.use' }, description = 'Use it by the Christmas tree in town to hang it up.' },
     ['cracker_comb'] = { label = 'Pocket comb', weight = 15, stack = true, close = true, description = 'From a Christmas cracker.' },
     ['cracker_top'] = { label = 'Spinning top', weight = 15, stack = true, close = true, description = 'From a Christmas cracker.' },
     ['cracker_dice'] = { label = 'Pair of dice', weight = 15, stack = true, close = true, description = 'From a Christmas cracker.' },

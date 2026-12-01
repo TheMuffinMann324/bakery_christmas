@@ -97,12 +97,13 @@ end
 
 -- ---------- opening a door ----------
 
--- What a door (or the bonus) gives: its own list, or draws from one of the calendar's pools. nil when its pool is gone.
-function Advent.roll(door)
+-- What a door (or the bonus, or a tree reward) gives: its own list, or draws from one of the pools (the calendar's
+-- unless others are given). nil when its pool is gone.
+function Advent.roll(door, pools)
     if door.type ~= 'pool' then return Utils.copy(door.prizes) end
-    local pool = Utils.find(Data.adventPools, door.pool)
+    local pool = Utils.find(pools or Data.adventPools, door.pool)
     if not pool then
-        print(('^3[bakery_christmas] advent door %d uses a loot pool that doesn\'t exist^7'):format(door.day))
+        print(('^3[bakery_christmas] %s uses a loot pool that doesn\'t exist^7'):format(door.day and 'advent door ' .. door.day or 'a tree reward'))
         return nil
     end
     local out = {}

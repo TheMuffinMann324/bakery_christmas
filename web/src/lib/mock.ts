@@ -49,6 +49,31 @@ const data: AdminData = {
   ],
   advent: { doors: [41, 38, 40, 36, 33, 35, 30, 12, ...Array(16).fill(0)], finished: 0, players: 46, today: 12, day: 8, left: 18730, open: 3, debugDay: null },
   debug: { on: true, outcome: 'random', npc: 'normal', jackpot: false, pay: false },
+  treeSettings: { enabled: true, baubleItem: 'tree_bauble', baublePoints: 25, dailyCap: 5000, minPoints: 100, topCount: 3, announce: true,
+    top: { type: 'prizes', pool: '', draws: 1, prizes: [{ type: 'money', item: 'cash', label: 'Top giver bonus', amount: 25000 }, { type: 'item', item: 'cracker_ring', label: 'Ruby ring', amount: 1 }] } },
+  treeGoals: [
+    { id: 'lights', label: 'The lights', points: 5000, part: 'lights', reward: { type: 'pool', pool: 'thanks', draws: 1, prizes: [] } },
+    { id: 'tinsel', label: 'The tinsel', points: 15000, part: 'tinsel', reward: { type: 'pool', pool: 'thanks', draws: 1, prizes: [] } },
+    { id: 'presents', label: 'The presents', points: 30000, part: 'presents', reward: { type: 'pool', pool: 'thanks', draws: 2, prizes: [] } },
+    { id: 'star', label: 'The star', points: 50000, part: 'star', reward: { type: 'prizes', pool: '', draws: 1, prizes: [{ type: 'money', item: 'cash', label: 'Christmas spirit', amount: 2500 }, { type: 'item', item: 'cracker_gold', label: 'Luxury cracker', amount: 2 }] } },
+  ],
+  treeDonations: [
+    { id: 'cash', type: 'money', item: 'cash', label: 'Cash', unit: 100, points: 10, max: 100 },
+    { id: 'bank', type: 'money', item: 'bank', label: 'Bank transfer', unit: 100, points: 10, max: 250 },
+    { id: 'red', type: 'item', item: 'cracker_red', label: 'Classic cracker', unit: 1, points: 40, max: 20 },
+  ],
+  treePools: [{ id: 'thanks', label: 'Thank you', rewards: [{ type: 'money', item: 'cash', label: 'Thank you money', min: 250, max: 1000, weight: 40 }, { type: 'item', item: 'tree_bauble', label: 'Tree bauble', min: 1, max: 3, weight: 30 }] }],
+  tree: { round: 1, total: 18450, stage: 2, ended: false, givers: 37, baubles: 64, slots: 227,
+    top: [{ name: 'Holly Berry', points: 4200 }, { name: 'Nick Frost', points: 3650 }, { name: 'Ivy Green', points: 2100 }, { name: 'Robin Wren', points: 1800 }],
+    recent: [{ at: now() - 40, name: 'Holly Berry', what: 'Cash x1000', points: 100 }, { at: now() - 400, name: 'Ivy Green', what: 'Classic cracker x5', points: 200 }],
+    tree: { x: 215.2, y: -870.4, z: 30.1, h: 160 }, board: false, serverTime: now() },
+}
+
+export const treeView = {
+  total: 18450, stage: 2, ended: false,
+  goals: data.treeGoals.map((g) => ({ label: g.label, points: g.points })),
+  donations: data.treeDonations.map((d) => ({ ...d, item: d.type === 'item' ? d.item : undefined })),
+  mine: { today: 600, cap: 5000 },
 }
 
 export function mockCall(name: string, args?: any): unknown {
@@ -56,6 +81,7 @@ export function mockCall(name: string, args?: any): unknown {
     case 'admin:getData': return structuredClone(data)
     case 'admin:live': return { ...structuredClone(data.live), serverTime: now() }
     case 'admin:adventLive': return structuredClone(data.advent)
+    case 'admin:treeLive': return { ...structuredClone(data.tree), serverTime: now() }
     case 'admin:adventDay': data.advent.debugDay = args?.day ?? null; return { ok: true, value: structuredClone(data.advent) }
     case 'admin:adventReset': return { ok: true, value: structuredClone(data.advent) }
     case 'admin:save': (data as any)[args.section] = args.value; return { ok: true, value: structuredClone(args.value) }

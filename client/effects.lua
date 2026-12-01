@@ -47,6 +47,7 @@ local function ptfx(dict, name, pos, scale)
     StartParticleFxNonLoopedAtCoord(name, pos.x, pos.y, pos.z, 0.0, 0.0, 0.0, scale, false, false, false)
     RemoveNamedPtfxAsset(dict)
 end
+Effects.ptfx = ptfx
 
 local function flash(pos)
     CreateThread(function()

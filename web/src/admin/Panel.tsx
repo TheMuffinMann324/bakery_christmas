@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { CalendarDays, PartyPopper, X } from 'lucide-react'
+import { CalendarDays, PartyPopper, TreePine, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { isNui, nui } from '@/lib/nui'
 import { Button } from '@/components/ui/button'
@@ -7,6 +7,7 @@ import { Logo, Toaster } from '@/components/common'
 import { AdminProvider } from './store'
 import { AdventDebug, AdventDoors, AdventLive, AdventPools, AdventSettingsTab } from './Advent'
 import Pools from './Pools'
+import { TreeDebug, TreeDonations, TreeGivers, TreeGoals, TreeLive, TreePools, TreeSettingsTab } from './Tree'
 import { Crackers, DebugSection, Jokes, Live, SettingsSection } from './Sections'
 
 // Every activity is a button in the sidebar, with its own tabs inside the card. debug tabs need Config.Debug.
@@ -28,6 +29,15 @@ const ACTIVITIES: Activity[] = [
     { id: 'pools', label: 'Loot pools', view: () => <AdventPools /> },
     { id: 'settings', label: 'Settings', view: () => <AdventSettingsTab /> },
     { id: 'debug', label: 'Debug', view: () => <AdventDebug />, debug: true },
+  ] },
+  { id: 'tree', label: 'Christmas tree', icon: TreePine, tabs: [
+    { id: 'live', label: 'Overview', view: () => <TreeLive /> },
+    { id: 'givers', label: 'Givers', view: () => <TreeGivers /> },
+    { id: 'goals', label: 'Goals', view: () => <TreeGoals /> },
+    { id: 'donations', label: 'Donations', view: () => <TreeDonations /> },
+    { id: 'pools', label: 'Loot pools', view: () => <TreePools /> },
+    { id: 'settings', label: 'Settings', view: () => <TreeSettingsTab /> },
+    { id: 'debug', label: 'Debug', view: () => <TreeDebug />, debug: true },
   ] },
 ]
 

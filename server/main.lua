@@ -39,12 +39,16 @@ local function useItem(src, item, slot, meta)
     end
     if Data.settings.crownItem ~= '' and item == Data.settings.crownItem then return useCrown(src, meta or Bridge.slotMeta(src, slot)) end
     if item == Data.adventSettings.item then return Advent.use(src) end
+    if Data.treeSettings.baubleItem ~= '' and item == Data.treeSettings.baubleItem then
+        if allowed(src, 'bauble', 1500) then Tree.useBauble(src, meta or Bridge.slotMeta(src, slot)) end
+        return
+    end
     Crackers.use(src, item)
 end
 
 -- Item names are edited in game, so this runs again after every save.
 function RegisterItems()
-    local names = { Data.settings.crownItem, Data.adventSettings.item }
+    local names = { Data.settings.crownItem, Data.adventSettings.item, Data.treeSettings.baubleItem }
     for _, list in ipairs({ Data.crackers, Config.Boxes }) do
         for _, e in ipairs(list) do names[#names + 1] = e.item end
     end
@@ -72,6 +76,7 @@ CreateThread(function()
     DB.init()
     Data.load()
     Crackers.load()
+    Tree.load()
     RegisterItems()
     ready = true
     local n = 0
@@ -124,7 +129,7 @@ local function register(prefix, tables, fn)
 end
 
 local acting = {}           -- one action at a time per player: inventories can yield half way through
-register('', { Crackers.handlers, Advent.handlers }, function(src, name, handler, payload)
+register('', { Crackers.handlers, Advent.handlers, Tree.handlers }, function(src, name, handler, payload)
     if not ready or acting[src] or not allowed(src, name, 250) then return { ok = false } end
     acting[src] = true
     local res = guarded(name, src, handler, type(payload) == 'table' and payload or {})
@@ -133,8 +138,8 @@ register('', { Crackers.handlers, Advent.handlers }, function(src, name, handler
 end)
 
 local writing = false
-local writes = { save = true, reset = true, removePlaced = true, removeAll = true }
-register('admin:', { Admin.handlers, Debug.handlers, Advent.admin }, function(src, name, handler, payload)
+local writes = { save = true, reset = true, removePlaced = true, removeAll = true, treePlace = true, treeRemove = true, treeNew = true, treeAdd = true, treeStage = true }
+register('admin:', { Admin.handlers, Debug.handlers, Advent.admin, Tree.admin }, function(src, name, handler, payload)
     if not Bridge.isAdmin(src) then return { ok = false, error = 'No access.' } end
     if not ready then return { ok = false, error = 'Starting up.' } end
     if not allowed(src, 'admin:' .. name, 200) then return { ok = false, error = 'Slow down.' } end
@@ -152,11 +157,13 @@ AddEventHandler('playerDropped', function()
     Crackers.forget(src)
     Debug.players[src] = nil
     Advent.forget(src)
+    Tree.forget(src)
     throttle[src], acting[src] = nil, nil
 end)
 
 AddEventHandler('onResourceStop', function(name)
     if name ~= RES then return end
+    GlobalState.bctTree = nil
     for _, id in ipairs(GetPlayers()) do
         local state = Player(tonumber(id)).state
         state:set('bccHold', nil, true)
