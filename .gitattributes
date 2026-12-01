@@ -1,0 +1,9 @@
+* text=auto
+*.ydr binary
+*.ytd binary
+*.ytyp binary
+*.ycd binary
+*.webp binary
+*.png binary
+*.ogg binary
+*.woff2 binary

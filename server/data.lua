@@ -1,0 +1,154 @@
+-- In-game editable data: settings, crackers, loot pools and jokes. Starts from Config.Defaults and is saved to
+-- crackers_data once an admin saves. Every save is cleaned up here before it is stored.
+Data = {}
+
+local function str(v, max, fallback)
+    v = type(v) == 'string' and v:match('^%s*(.-)%s*$') or ''
+    if v == '' then return fallback end
+    return v:sub(1, max)
+end
+
+local function int(v, lo, hi, fallback)
+    return math.floor(Utils.clamp(Utils.finite(v, fallback), lo, hi))
+end
+
+local function bool(v, fallback)
+    if type(v) == 'boolean' then return v end
+    return fallback
+end
+
+local function list(v) return type(v) == 'table' and v or {} end
+
+local function id(v, taken, prefix)
+    v = type(v) == 'string' and v:lower():gsub('[^%w_]', ''):sub(1, 32) or ''
+    while v == '' or taken[v] do v = Utils.uid(prefix) end
+    taken[v] = true
+    return v
+end
+
+local clean = {}
+
+function clean.settings(v)
+    if type(v) ~= 'table' then return nil end
+    local d = Config.Defaults.settings
+    local min = int(v.pullMin, 1500, 20000, d.pullMin)
+    return {
+        enabled = bool(v.enabled, d.enabled),
+        mode = v.mode == 'luck' and 'luck' or 'tug',
+        tugWeight = int(v.tugWeight, 0, 100, d.tugWeight),
+        pullMin = min,
+        pullMax = math.max(min, int(v.pullMax, 1500, 20000, d.pullMax)),
+        cooldown = int(v.cooldown, 0, 3600, d.cooldown),
+        crownMinutes = int(v.crownMinutes, 0, 1440, d.crownMinutes),
+        crownItem = str(v.crownItem, 64, ''),
+        allowPlacing = bool(v.allowPlacing, d.allowPlacing),
+        maxPlaced = int(v.maxPlaced, 1, 100, d.maxPlaced),
+        maxPlacedTotal = int(v.maxPlacedTotal, 1, 1000, d.maxPlacedTotal),
+        expireMinutes = int(v.expireMinutes, 0, 10080, d.expireMinutes),
+        pickup = v.pickup == 'anyone' and 'anyone' or 'owner',
+        reach = Utils.clamp(Utils.finite(v.reach, d.reach), 1.0, 3.0),
+        announceJackpot = bool(v.announceJackpot, d.announceJackpot),
+    }
+end
+
+function clean.crackers(v)
+    if type(v) ~= 'table' then return nil end
+    local out, taken, items = {}, {}, {}
+    for _, c in ipairs(v) do
+        local item = type(c) == 'table' and str(c.item, 64)
+        if #out < 40 and item and not items[item] then
+            items[item] = true
+            out[#out + 1] = {
+                id = id(c.id, taken, 'cracker'), item = item, label = str(c.label, 48, item),
+                design = Props.isDesign[c.design] and c.design or 'red',
+                pool = str(c.pool, 32, ''), enabled = bool(c.enabled, true),
+            }
+        end
+    end
+    return out
+end
+
+local TYPES = { item = true, money = true, event = true, nothing = true }
+
+local function reward(e)
+    if type(e) ~= 'table' or not TYPES[e.type] then return nil end
+    local item = str(e.item, 64, e.type == 'money' and 'cash' or '')
+    if item == '' and e.type ~= 'nothing' then return nil end
+    local lo = int(e.min, 1, 10000000, 1)
+    local hi = int(e.max, 1, 10000000, lo)
+    if hi < lo then lo, hi = hi, lo end
+    return {
+        type = e.type, item = item, label = str(e.label, 48, item ~= '' and item or 'Nothing at all'), min = lo, max = hi,
+        weight = int(e.weight, 0, 10000, 10), to = (e.to == 'loser' or e.to == 'both') and e.to or 'winner',
+        prop = Props.isGift[e.prop] and e.prop or '', jackpot = bool(e.jackpot, false),
+    }
+end
+
+function clean.pools(v)
+    if type(v) ~= 'table' then return nil end
+    local out, taken = {}, {}
+    for _, p in ipairs(v) do
+        if type(p) == 'table' and #out < 40 then
+            local rewards = {}
+            for _, e in ipairs(list(p.rewards)) do
+                local c = #rewards < 60 and reward(e)
+                if c then rewards[#rewards + 1] = c end
+            end
+            local max = int(p.maxDraws, 0, 5, 1)
+            out[#out + 1] = {
+                id = id(p.id, taken, 'pool'), label = str(p.label, 48, 'Pool'),
+                crownChance = int(p.crownChance, 0, 100, 100), crownFor = p.crownFor == 'both' and 'both' or 'winner',
+                jokeChance = int(p.jokeChance, 0, 100, 100), confettiChance = int(p.confettiChance, 0, 100, 50),
+                minDraws = math.min(max, int(p.minDraws, 0, 5, 1)), maxDraws = max, rewards = rewards,
+            }
+        end
+    end
+    return #out > 0 and out or nil      -- a cracker always needs a pool to fall back on
+end
+
+function clean.jokes(v)
+    if type(v) ~= 'table' then return nil end
+    local out = {}
+    for _, j in ipairs(v) do
+        local q = type(j) == 'table' and str(j.q, 160)
+        if q and #out < 300 then out[#out + 1] = { q = q, a = str(j.a, 160, '') } end
+    end
+    return out
+end
+
+local SECTIONS = { 'settings', 'crackers', 'pools', 'jokes' }
+
+function Data.load()
+    for _, k in ipairs(SECTIONS) do
+        Data[k] = clean[k](DB.loadData(k)) or clean[k](Utils.copy(Config.Defaults[k]))
+    end
+end
+
+function Data.save(section, value)
+    local fn = type(section) == 'string' and clean[section]
+    local c = fn and fn(value)
+    if not c then return nil end
+    DB.saveData(section, c)
+    Data[section] = c
+    return c
+end
+
+function Data.reset(section)
+    return type(section) == 'string' and clean[section] and Data.save(section, Utils.copy(Config.Defaults[section])) or nil
+end
+
+function Data.crackerByItem(item)
+    for _, c in ipairs(Data.crackers) do
+        if c.item == item then return c end
+    end
+end
+
+function Data.pool(poolId)
+    return Utils.find(Data.pools, poolId) or Data.pools[1]
+end
+
+-- What clients need to know.
+function Data.public()
+    local s = Data.settings
+    return { reach = s.reach, mode = s.mode, allowPlacing = s.allowPlacing, pickup = s.pickup }
+end

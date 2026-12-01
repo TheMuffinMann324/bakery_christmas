@@ -1,0 +1,17 @@
+INSERT IGNORE INTO `items` (`name`, `label`, `weight`) VALUES
+    ('cracker_red', 'Classic cracker', 1),
+    ('cracker_green', 'Tartan cracker', 1),
+    ('cracker_blue', 'Snowflake cracker', 1),
+    ('cracker_candy', 'Candy cane cracker', 1),
+    ('cracker_cream', 'Holly cracker', 1),
+    ('cracker_gold', 'Luxury cracker', 1),
+    ('cracker_box', 'Box of crackers', 1),
+    ('paper_crown', 'Paper crown', 1),
+    ('cracker_comb', 'Pocket comb', 1),
+    ('cracker_top', 'Spinning top', 1),
+    ('cracker_dice', 'Pair of dice', 1),
+    ('cracker_cards', 'Mini cards', 1),
+    ('cracker_yoyo', 'Yo-yo', 1),
+    ('cracker_whistle', 'Whistle', 1),
+    ('cracker_gift', 'Small present', 1),
+    ('cracker_ring', 'Ruby ring', 1);

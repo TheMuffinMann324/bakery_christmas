@@ -1,0 +1,76 @@
+-- Database tables are created on start.
+DB = {}
+
+function DB.init()
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `crackers_data` (
+            `k` VARCHAR(32) NOT NULL, `v` LONGTEXT NOT NULL, PRIMARY KEY (`k`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ]])
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `crackers_placed` (
+            `id` VARCHAR(32) NOT NULL, `data` LONGTEXT NOT NULL, PRIMARY KEY (`id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ]])
+    -- prizes and expired crackers a player had no room for
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `crackers_owed` (
+            `id` INT NOT NULL AUTO_INCREMENT, `owner` VARCHAR(80) NOT NULL, `kind` VARCHAR(8) NOT NULL,
+            `name` VARCHAR(64) NOT NULL, `amount` INT NOT NULL, PRIMARY KEY (`id`), KEY `owner` (`owner`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ]])
+    -- added later: the metadata of an owed item
+    local has = MySQL.scalar.await([[SELECT COUNT(*) FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'crackers_owed' AND COLUMN_NAME = 'meta']])
+    if tonumber(has) == 0 then MySQL.query.await('ALTER TABLE `crackers_owed` ADD COLUMN `meta` TEXT NULL') end
+end
+
+function DB.loadData(k)
+    local v = MySQL.scalar.await('SELECT v FROM crackers_data WHERE k = ?', { k })
+    if not v then return nil end
+    local ok, decoded = pcall(json.decode, v)
+    return ok and decoded or nil
+end
+
+function DB.saveData(k, value)
+    MySQL.query.await('INSERT INTO crackers_data (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', { k, json.encode(value) })
+end
+
+function DB.loadPlaced()
+    local out = {}
+    for _, r in ipairs(MySQL.query.await('SELECT id, data FROM crackers_placed') or {}) do
+        local ok, d = pcall(json.decode, r.data)
+        if ok and type(d) == 'table' then
+            d.id = r.id
+            out[#out + 1] = d
+        end
+    end
+    return out
+end
+
+function DB.savePlaced(p)
+    MySQL.query.await('INSERT INTO crackers_placed (id, data) VALUES (?, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)', { p.id,
+        json.encode({ cracker = p.cracker, x = p.x, y = p.y, z = p.z, h = p.h, bucket = p.bucket, owner = p.owner, at = p.at }) })
+end
+
+function DB.deletePlaced(id)
+    MySQL.query.await('DELETE FROM crackers_placed WHERE id = ?', { id })
+end
+
+function DB.addOwed(owner, kind, name, amount, meta)
+    MySQL.insert.await('INSERT INTO crackers_owed (owner, kind, name, amount, meta) VALUES (?, ?, ?, ?, ?)', { owner, kind, name, amount, meta and json.encode(meta) or '' })
+end
+
+function DB.owed(owner)
+    local rows = MySQL.query.await('SELECT id, kind, name, amount, meta FROM crackers_owed WHERE owner = ? LIMIT 50', { owner }) or {}
+    for _, r in ipairs(rows) do
+        local ok, meta = pcall(json.decode, r.meta and r.meta ~= '' and r.meta or 'null')
+        r.meta = ok and type(meta) == 'table' and meta or nil
+    end
+    return rows
+end
+
+-- True only for the caller that really deleted the row, so a prize can't be collected twice.
+function DB.takeOwed(id)
+    return (MySQL.update.await('DELETE FROM crackers_owed WHERE id = ?', { id }) or 0) > 0
+end
