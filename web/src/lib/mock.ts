@@ -39,6 +39,15 @@ const data: AdminData = {
     ], stats: { total: 47, jackpots: 2 }, serverTime: now(),
   },
   debugAllowed: true,
+  adventSettings: { enabled: true, item: 'advent_calendar', catchUp: 'always', catchUpDays: 3, lastDay: 31, hourOffset: 0, freeClaim: true, announceBonus: true },
+  adventDoors: Array.from({ length: 25 }, (_, i) => (i === 0 || i >= 23
+    ? { day: i + 1, type: 'prizes' as const, pool: '', draws: 1, note: i === 0 ? 'It begins!' : 'Merry Christmas!', prizes: [{ type: 'item' as const, item: 'cracker_red', label: 'Classic cracker', amount: 2 }, ...(i ? [{ type: 'money' as const, item: 'cash', label: 'Christmas money', amount: 5000 }] : [])] }
+    : { day: i + 1, type: 'pool' as const, pool: (i + 1) % 6 ? 'small' : 'big', draws: 1, note: '', prizes: [] })),
+  adventPools: [
+    { id: 'small', label: 'Small surprises', rewards: [{ type: 'item', item: 'cracker_red', label: 'Classic cracker', min: 1, max: 2, weight: 30 }, { type: 'money', item: 'cash', label: 'Pocket money', min: 50, max: 200, weight: 30 }] },
+    { id: 'big', label: 'Big surprises', rewards: [{ type: 'item', item: 'cracker_gold', label: 'Luxury cracker', min: 1, max: 2, weight: 40 }] },
+  ],
+  advent: { doors: [41, 38, 40, 36, 33, 35, 30, 12, ...Array(16).fill(0)], finished: 0, players: 46, today: 12, day: 8, left: 18730, open: 3, debugDay: null },
   debug: { on: true, outcome: 'random', npc: 'normal', jackpot: false, pay: false },
 }
 
@@ -46,14 +55,13 @@ export function mockCall(name: string, args?: any): unknown {
   switch (name) {
     case 'admin:getData': return structuredClone(data)
     case 'admin:live': return { ...structuredClone(data.live), serverTime: now() }
+    case 'admin:adventLive': return structuredClone(data.advent)
+    case 'admin:adventDay': data.advent.debugDay = args?.day ?? null; return { ok: true, value: structuredClone(data.advent) }
+    case 'admin:adventReset': return { ok: true, value: structuredClone(data.advent) }
     case 'admin:save': (data as any)[args.section] = args.value; return { ok: true, value: structuredClone(args.value) }
     case 'admin:reset': return { ok: true, value: structuredClone((data as any)[args.section]) }
     case 'admin:debugSet': data.debug = { ...data.debug, ...args }; return { ok: true, value: { ...data.debug } }
     case 'admin:removePlaced': data.live.placed = data.live.placed.filter((p) => p.id !== args.id); return { ok: true, value: structuredClone(data.live) }
   }
-  return { ok: true }
-}
-
-export function mockNui(_event: string, _data?: unknown): unknown {
   return { ok: true }
 }

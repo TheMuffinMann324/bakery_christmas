@@ -127,7 +127,6 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
 }
 .snap-top { animation: snapTop 3s infinite; }
 .snap-bottom { animation: snapBottom 3s infinite; }
-.snap-still .snap-top, .snap-still .snap-bottom { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .snap-top, .snap-bottom, .pulse-dot { animation: none; }

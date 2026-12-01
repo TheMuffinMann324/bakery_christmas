@@ -15,7 +15,7 @@ function Bridge.notify(message, kind)
     end
 end
 
-RegisterNetEvent('bakery_christmascrackers:client:notify', function(message, kind)
+RegisterNetEvent('bakery_christmas:client:notify', function(message, kind)
     if source == 65535 then Bridge.notify(message, kind) end
 end)
 
@@ -86,3 +86,29 @@ AddEventHandler('onResourceStop', function(name)
     if name ~= GetCurrentResourceName() then return end
     for id in pairs(zones) do Bridge.removeZone(id) end
 end)
+
+-- ---------- item pictures ----------
+-- { path, ext, items = { [name] = file or url } }. The folder and the items come from kq_link. items only lists the ones
+-- whose picture isn't simply <name>.<ext>.
+function Bridge.itemImages()
+    local out = { path = '', ext = 'png', items = {} }
+    pcall(function()
+        local path, ext = kq:GetInventoryImagePath()
+        out.path, out.ext = type(path) == 'string' and path or '', type(ext) == 'string' and ext or 'png'
+    end)
+    pcall(function()
+        for name, item in pairs(kq:GetInventoryItems() or {}) do
+            if type(item) == 'table' and type(item.image) == 'string' and item.image ~= '' then out.items[name] = item.image end
+        end
+    end)
+    -- ox keeps a custom picture in client.image, which kq_link's list leaves out
+    if GetResourceState('ox_inventory') == 'started' then
+        pcall(function()
+            for name, item in pairs(exports.ox_inventory:Items()) do
+                local image = type(item) == 'table' and type(item.client) == 'table' and item.client.image
+                if type(image) == 'string' and image ~= '' then out.items[name] = image end
+            end
+        end)
+    end
+    return out
+end

@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { call } from '@/lib/nui'
-import { list, type AdminData, type LiveData, type Pool, type Recent } from '@/lib/types'
+import { list, type AdminData, type AdventDoor, type AdventPool, type LiveData, type Pool, type Recent } from '@/lib/types'
 import { toast } from '@/components/common'
 
-type Section = 'settings' | 'crackers' | 'pools' | 'jokes'
+type Section = 'settings' | 'crackers' | 'pools' | 'jokes' | 'adventSettings' | 'adventDoors' | 'adventPools'
 
 interface Ctx {
   data: AdminData
@@ -22,6 +22,8 @@ function live(l: LiveData): LiveData {
 function normalise(d: AdminData): AdminData {
   return {
     ...d, live: live(d.live), crackers: list(d.crackers), jokes: list(d.jokes),
+    adventDoors: list<AdventDoor>(d.adventDoors).map((x) => ({ ...x, prizes: list(x.prizes) })),
+    adventPools: list<AdventPool>(d.adventPools).map((x) => ({ ...x, rewards: list(x.rewards) })),
     pools: list<Pool>(d.pools).map((p) => ({ ...p, rewards: list(p.rewards) })),
   }
 }

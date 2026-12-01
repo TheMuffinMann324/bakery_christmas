@@ -164,8 +164,7 @@ end
 function Effects.bang(pos, design, data)
     Effects.sound('snap' .. (data.seed % 3 + 1), pos)
     flash(pos)
-    local dry = #data.prizes == 0 and not data.joke and not data.crowns.winner
-    if dry then SetTimeout(350, function() Effects.sound('dud', pos) end) end
+    if data.dud then SetTimeout(350, function() Effects.sound('dud', pos) end) end
     Effects.confetti(pos, design, data.jackpot and Config.Confetti.pieces * 2 or data.confetti and Config.Confetti.pieces or math.floor(Config.Confetti.pieces * 0.2))
     if Config.Confetti.ptfx then
         CreateThread(function()

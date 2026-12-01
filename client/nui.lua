@@ -1,13 +1,23 @@
 -- NUI glue: messages to the UI, the admin panel and admin calls proxied to the server.
 Nui = { admin = false }
 
--- What the server told this client. held: the cracker in my hand, grab: the end I'm holding, pull: the pull I'm in.
-Session = { identity = nil, settings = { reach = 1.7, mode = 'tug', allowPlacing = true, pickup = 'owner' }, held = nil, grab = nil, pull = nil }
+-- What this client is up to. settings: what the server told it, held: the cracker in my hand, grab: the end I'm holding, pull: the pull I'm in.
+Session = { settings = { reach = 1.7, allowPlacing = true, pickup = 'owner' } }
 
 local RES = GetCurrentResourceName()
 
 function Nui.send(action, data)
     SendNUIMessage({ action = action, data = data })
+end
+
+local imagesAt
+
+-- Sent before anything that shows items. Inventories can restart with new ones, so it's looked up again now and then.
+function Nui.images()
+    if imagesAt and GetGameTimer() - imagesAt < 300000 then return end
+    imagesAt = GetGameTimer()
+    -- on its own thread: some inventories have to ask the server, and nothing should wait for pictures
+    CreateThread(function() Nui.send('images', Bridge.itemImages()) end)
 end
 
 -- Key bar along the bottom. keys = { { 'E', 'Put it here' }, ... }, nil hides it.
@@ -45,7 +55,10 @@ end)
 local function setAdmin(open)
     if Nui.admin == open then return end
     Nui.admin = open
-    SetNuiFocus(open, open)
+    if open then Nui.images() end
+    -- the calendar may have opened from the panel: the mouse is its now
+    local mouse = open or AdventView.open ~= nil
+    SetNuiFocus(mouse, mouse)
     Nui.send('admin', { open = open })
 end
 
@@ -59,8 +72,8 @@ RegisterNUICallback('admin:close', function(_, cb)
 end)
 
 RegisterNUICallback('admin:teleport', function(data, cb)
-    local x, y, z
-    if Nui.admin and type(data) == 'table' then x, y, z = Utils.finite(data.x), Utils.finite(data.y), Utils.finite(data.z) end
-    if x and y and z then SetEntityCoords(PlayerPedId(), x + 0.8, y, z, false, false, false, false) end
-    cb({ ok = x ~= nil and y ~= nil and z ~= nil })
+    data = type(data) == 'table' and data or {}
+    local x, y, z = Utils.finite(data.x), Utils.finite(data.y), Utils.finite(data.z)
+    if Nui.admin and x and y and z then SetEntityCoords(PlayerPedId(), x + 0.8, y, z, false, false, false, false) end
+    cb({})
 end)

@@ -11,6 +11,8 @@ Props = {
     handAngle = 56.0,                       -- it crosses the palm: turned this far from the fingers towards the thumb
     stand = 1.06,                           -- distance between two players pulling
     winMs = 2700, loseMs = 2250,            -- how long the winner and the loser react before they're let go
+    -- every clip in stream/bcc_anims.ycd
+    clips = { 'offer', 'table', 'tug_a', 'tug_b', 'tug_a_far', 'tug_b_far', 'win', 'lose', 'crown', 'advent' },
     tugMs = 2400,                           -- length of the tug loop
 }
 

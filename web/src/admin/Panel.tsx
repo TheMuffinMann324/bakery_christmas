@@ -1,29 +1,44 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Activity, Bug, Gift, Laugh, PartyPopper, Settings, X } from 'lucide-react'
+import { CalendarDays, PartyPopper, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { isNui, nui } from '@/lib/nui'
 import { Button } from '@/components/ui/button'
 import { Logo, Toaster } from '@/components/common'
 import { AdminProvider } from './store'
+import { AdventDebug, AdventDoors, AdventLive, AdventPools, AdventSettingsTab } from './Advent'
 import Pools from './Pools'
 import { Crackers, DebugSection, Jokes, Live, SettingsSection } from './Sections'
 
-const SECTIONS = [
-  { id: 'live', label: 'Live', icon: Activity },
-  { id: 'crackers', label: 'Crackers', icon: PartyPopper },
-  { id: 'pools', label: 'Loot pools', icon: Gift },
-  { id: 'jokes', label: 'Jokes', icon: Laugh },
-  { id: 'settings', label: 'Settings', icon: Settings },
-  { id: 'debug', label: 'Debug', icon: Bug },
-] as const
-type SectionId = (typeof SECTIONS)[number]['id']
+// Every activity is a button in the sidebar, with its own tabs inside the card. debug tabs need Config.Debug.
+interface Tab { id: string; label: string; view: () => ReactNode; debug?: boolean }
+interface Activity { id: string; label: string; icon: typeof X; tabs: Tab[] }
+
+const ACTIVITIES: Activity[] = [
+  { id: 'crackers', label: 'Christmas crackers', icon: PartyPopper, tabs: [
+    { id: 'live', label: 'Live', view: () => <Live /> },
+    { id: 'crackers', label: 'Crackers', view: () => <Crackers /> },
+    { id: 'pools', label: 'Loot pools', view: () => <Pools /> },
+    { id: 'jokes', label: 'Jokes', view: () => <Jokes /> },
+    { id: 'settings', label: 'Settings', view: () => <SettingsSection /> },
+    { id: 'debug', label: 'Debug', view: () => <DebugSection />, debug: true },
+  ] },
+  { id: 'advent', label: 'Advent calendar', icon: CalendarDays, tabs: [
+    { id: 'live', label: 'Live', view: () => <AdventLive /> },
+    { id: 'doors', label: 'Doors', view: () => <AdventDoors /> },
+    { id: 'pools', label: 'Loot pools', view: () => <AdventPools /> },
+    { id: 'settings', label: 'Settings', view: () => <AdventSettingsTab /> },
+    { id: 'debug', label: 'Debug', view: () => <AdventDebug />, debug: true },
+  ] },
+]
 
 export default function Panel() {
-  const [section, setSection] = useState<SectionId>('crackers')
+  const [activity, setActivity] = useState(ACTIVITIES[0].id)
+  // each activity remembers the tab it was on
+  const [tabs, setTabs] = useState<Record<string, string>>({})
   const [drag, setDrag] = useState({ x: 0, y: 0 })
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null)
   const [debug, setDebug] = useState(false)
-  const workspace = useRef<HTMLElement>(null)
+  const workspace = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!dragStart) return
@@ -44,7 +59,9 @@ export default function Panel() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const current = SECTIONS.find((s) => s.id === section)!
+  const current = ACTIVITIES.find((a) => a.id === activity)!
+  const shown = current.tabs.filter((t) => !t.debug || debug)
+  const tab = shown.find((t) => t.id === tabs[activity]) ?? shown[0]
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-6">
@@ -62,7 +79,7 @@ export default function Panel() {
           className={cn('col-start-2 row-start-1 flex min-w-0 items-center justify-between gap-4 pr-3 pl-3 sm:pr-4 sm:pl-4', dragStart ? 'cursor-grabbing' : 'cursor-grab')}
         >
           <div className="min-w-0">
-            <p className="text-[10px] leading-tight font-extrabold tracking-[0.17em] text-white/50 uppercase">Christmas crackers</p>
+            <p className="text-[10px] leading-tight font-extrabold tracking-[0.17em] text-white/50 uppercase">Christmas</p>
             <h1 id="admin-title" className="mt-1 text-[20px] leading-none font-black tracking-tight text-white uppercase">{current.label}</h1>
           </div>
           <Button
@@ -76,30 +93,31 @@ export default function Panel() {
             }}
           ><X aria-hidden="true" /></Button>
         </header>
-        <nav aria-label="Admin sections" className="relative z-10 col-start-1 row-start-2 flex min-h-0 flex-col items-center gap-1.5 pt-1.5">
-          {SECTIONS.filter((s) => s.id !== 'debug' || debug).map((s) => (
-            <NavButton key={s.id} active={section === s.id} label={s.label} onClick={() => {
-              if (section === s.id) return
+        <nav aria-label="Activities" className="relative z-10 col-start-1 row-start-2 flex min-h-0 flex-col items-center gap-1.5 pt-1.5">
+          {ACTIVITIES.map((a) => (
+            <NavButton key={a.id} active={activity === a.id} label={a.label} onClick={() => {
+              if (activity === a.id) return
               workspace.current?.scrollTo(0, 0)
-              setSection(s.id)
-            }}><s.icon aria-hidden="true" /></NavButton>
+              setActivity(a.id)
+            }}><a.icon aria-hidden="true" /></NavButton>
           ))}
         </nav>
-        <main
-          ref={workspace}
-          aria-labelledby="admin-title"
-          className="col-start-2 row-start-2 mr-2.5 mb-2.5 min-h-0 min-w-0 overflow-auto rounded-lg border border-white/[0.06] bg-panel-2 p-3 shadow-[inset_0_1px_2px_rgba(0,0,0,0.22)] [scrollbar-gutter:stable] sm:mr-3 sm:mb-3 sm:p-4"
-        >
-          <AdminProvider onDebug={setDebug}>
-            <div key={section} className="fade-up min-w-0 motion-reduce:animate-none">
-              {section === 'live' && <Live />}
-              {section === 'crackers' && <Crackers />}
-              {section === 'pools' && <Pools />}
-              {section === 'jokes' && <Jokes />}
-              {section === 'settings' && <SettingsSection />}
-              {section === 'debug' && debug && <DebugSection />}
-            </div>
-          </AdminProvider>
+        <main aria-labelledby="admin-title" className="col-start-2 row-start-2 mr-2.5 mb-2.5 flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-white/[0.06] bg-panel-2 shadow-[inset_0_1px_2px_rgba(0,0,0,0.22)] sm:mr-3 sm:mb-3">
+          <div role="tablist" aria-label={`${current.label} tabs`} className="flex shrink-0 gap-1 overflow-x-auto border-b border-white/[0.06] px-3 sm:px-4">
+            {shown.map((t) => (
+              <button key={t.id} type="button" role="tab" aria-selected={t.id === tab.id}
+                onClick={() => { workspace.current?.scrollTo(0, 0); setTabs((all) => ({ ...all, [activity]: t.id })) }}
+                className={cn('relative h-11 px-3 text-[11px] font-extrabold tracking-[0.07em] whitespace-nowrap uppercase transition-colors focus-visible:text-white focus-visible:outline-none',
+                  t.id === tab.id ? 'text-white after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:bg-white' : 'text-white/40 hover:text-white/80')}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <div ref={workspace} className="min-h-0 flex-1 overflow-auto p-3 [scrollbar-gutter:stable] sm:p-4">
+            <AdminProvider onDebug={setDebug}>
+              <div key={`${activity}:${tab.id}`} className="fade-up min-w-0 motion-reduce:animate-none">{tab.view()}</div>
+            </AdminProvider>
+          </div>
         </main>
         <Toaster />
       </div>

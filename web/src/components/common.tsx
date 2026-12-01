@@ -5,10 +5,10 @@ import { cn } from '@/lib/utils'
 const B_PATH =
   'M155 118 L274 118 C327 118 353 146 353 188 C353 214 340 234 321 243 C352 253 370 277 370 312 C370 359 336 390 279 390 L155 390Z M216 171 L268 171 C288 171 299 181 299 197 C299 214 288 224 268 224 L216 224Z M216 278 L277 278 C300 278 313 288 313 307 C313 327 300 338 277 338 L216 338Z'
 
-export function Logo({ className, still, color = '#f6f6f5' }: { className?: string; still?: boolean; color?: string }) {
+export function Logo({ className }: { className?: string }) {
   const id = useId().replace(/:/g, '')
   return (
-    <svg viewBox="0 0 512 512" className={cn(still && 'snap-still', className)} role="img" aria-label="Bakery">
+    <svg viewBox="0 0 512 512" className={className} role="img" aria-label="Bakery">
       <defs>
         <path id={`b-${id}`} fillRule="evenodd" d={B_PATH} />
         <clipPath id={`top-${id}`}><path d="M0 0H512V212.56L0 274Z" /></clipPath>
@@ -18,7 +18,7 @@ export function Logo({ className, still, color = '#f6f6f5' }: { className?: stri
           <path d="M80 233.8L420 131.8 M80 246.8L420 144.8 M80 377.8L420 275.8 M80 390.8L420 288.8" fill="none" stroke="black" strokeWidth="3" />
         </mask>
       </defs>
-      <g transform="matrix(1 0 -.13 1 33.28 0)" fill={color}>
+      <g transform="matrix(1 0 -.13 1 33.28 0)" fill="#f6f6f5">
         <g className="snap-top"><g clipPath={`url(#top-${id})`}><use href={`#b-${id}`} mask={`url(#stripes-${id})`} /></g></g>
         <g className="snap-bottom"><g clipPath={`url(#bottom-${id})`}><use href={`#b-${id}`} mask={`url(#stripes-${id})`} /></g></g>
       </g>
@@ -75,14 +75,14 @@ export function toast(message: string, kind: ToastKind = 'info') {
   }, 3500)
 }
 
-export function Toaster({ className }: { className?: string }) {
+export function Toaster() {
   const [list, setList] = useState<Toast[]>(toasts)
   useEffect(() => {
     listeners.add(setList)
     return () => { listeners.delete(setList) }
   }, [])
   return (
-    <div className={cn('pointer-events-none absolute bottom-5 left-1/2 z-[60] flex -translate-x-1/2 flex-col items-center gap-2', className)}>
+    <div className="pointer-events-none absolute bottom-5 left-1/2 z-[60] flex -translate-x-1/2 flex-col items-center gap-2">
       {list.map((t) => (
         <div
           key={t.id}
@@ -98,10 +98,6 @@ export function Toaster({ className }: { className?: string }) {
       ))}
     </div>
   )
-}
-
-export function money(n: number) {
-  return '$' + Math.round(n).toLocaleString('en-US')
 }
 
 export function clock(sec: number) {

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { mockCall, mockNui } from './mock'
+import { mockCall } from './mock'
 
 declare global {
   interface Window {
@@ -8,13 +8,13 @@ declare global {
 }
 
 export const isNui = typeof window !== 'undefined' && typeof window.GetParentResourceName === 'function'
-const resource = isNui ? window.GetParentResourceName!() : 'bakery_christmascrackers'
+const resource = isNui ? window.GetParentResourceName!() : 'bakery_christmas'
 
-// Direct client NUI callback. timeoutMs = 0 waits forever (placement mode).
-export async function nui<T = unknown>(event: string, data?: unknown, timeoutMs = 30000): Promise<T> {
-  if (!isNui) return mockNui(event, data) as T
+// Direct client NUI callback.
+export async function nui<T = unknown>(event: string, data?: unknown): Promise<T> {
+  if (!isNui) return { ok: true } as T
   const controller = new AbortController()
-  const timer = timeoutMs > 0 ? window.setTimeout(() => controller.abort(), timeoutMs) : 0
+  const timer = window.setTimeout(() => controller.abort(), 30000)
   try {
     const res = await fetch(`https://${resource}/${event}`, {
       method: 'POST',
@@ -26,7 +26,7 @@ export async function nui<T = unknown>(event: string, data?: unknown, timeoutMs 
   } catch {
     return { ok: false, error: 'No response.' } as T
   } finally {
-    if (timer) window.clearTimeout(timer)
+    window.clearTimeout(timer)
   }
 }
 

@@ -1,11 +1,10 @@
--- In-game editable data: settings, crackers, loot pools and jokes. Starts from Config.Defaults and is saved to
--- crackers_data once an admin saves. Every save is cleaned up here before it is stored.
+-- In-game editable data. Activities register their sections; the crackers' ones are here. Everything starts from
+-- Config.Defaults and is saved to crackers_data once an admin saves. Every save is cleaned up here before it is stored.
 Data = {}
 
 local function str(v, max, fallback)
-    v = type(v) == 'string' and v:match('^%s*(.-)%s*$') or ''
-    if v == '' then return fallback end
-    return v:sub(1, max)
+    v = Utils.text(v, max)
+    return v ~= '' and v or fallback
 end
 
 local function int(v, lo, hi, fallback)
@@ -68,20 +67,35 @@ function clean.crackers(v)
     return out
 end
 
+-- type, item and label of a prize, or nil when it can't be used.
 local TYPES = { item = true, money = true, event = true, nothing = true }
 
-local function reward(e)
+local function prize(e)
     if type(e) ~= 'table' or not TYPES[e.type] then return nil end
     local item = str(e.item, 64, e.type == 'money' and 'cash' or '')
     if item == '' and e.type ~= 'nothing' then return nil end
+    return { type = e.type, item = item, label = str(e.label, 48, item ~= '' and item or 'Nothing at all') }
+end
+
+local function reward(e)
+    local out = prize(e)
+    if not out then return nil end
     local lo = int(e.min, 1, 10000000, 1)
     local hi = int(e.max, 1, 10000000, lo)
     if hi < lo then lo, hi = hi, lo end
-    return {
-        type = e.type, item = item, label = str(e.label, 48, item ~= '' and item or 'Nothing at all'), min = lo, max = hi,
-        weight = int(e.weight, 0, 10000, 10), to = (e.to == 'loser' or e.to == 'both') and e.to or 'winner',
-        prop = Props.isGift[e.prop] and e.prop or '', jackpot = bool(e.jackpot, false),
-    }
+    out.min, out.max, out.weight = lo, hi, int(e.weight, 0, 10000, 10)
+    out.to = (e.to == 'loser' or e.to == 'both') and e.to or 'winner'
+    out.prop, out.jackpot = Props.isGift[e.prop] and e.prop or '', bool(e.jackpot, false)
+    return out
+end
+
+local function rewards(v)
+    local out = {}
+    for _, e in ipairs(list(v)) do
+        local c = #out < 60 and reward(e)
+        if c then out[#out + 1] = c end
+    end
+    return out
 end
 
 function clean.pools(v)
@@ -89,17 +103,12 @@ function clean.pools(v)
     local out, taken = {}, {}
     for _, p in ipairs(v) do
         if type(p) == 'table' and #out < 40 then
-            local rewards = {}
-            for _, e in ipairs(list(p.rewards)) do
-                local c = #rewards < 60 and reward(e)
-                if c then rewards[#rewards + 1] = c end
-            end
             local max = int(p.maxDraws, 0, 5, 1)
             out[#out + 1] = {
                 id = id(p.id, taken, 'pool'), label = str(p.label, 48, 'Pool'),
                 crownChance = int(p.crownChance, 0, 100, 100), crownFor = p.crownFor == 'both' and 'both' or 'winner',
                 jokeChance = int(p.jokeChance, 0, 100, 100), confettiChance = int(p.confettiChance, 0, 100, 50),
-                minDraws = math.min(max, int(p.minDraws, 0, 5, 1)), maxDraws = max, rewards = rewards,
+                minDraws = math.min(max, int(p.minDraws, 0, 5, 1)), maxDraws = max, rewards = rewards(p.rewards),
             }
         end
     end
@@ -118,6 +127,14 @@ end
 
 local SECTIONS = { 'settings', 'crackers', 'pools', 'jokes' }
 
+-- For other activities: adds a section, cleaned by fn(value), with its defaults in Config.Defaults.
+function Data.register(name, fn)
+    clean[name] = fn
+    SECTIONS[#SECTIONS + 1] = name
+end
+
+Data.h = { str = str, int = int, bool = bool, list = list, id = id, prize = prize, rewards = rewards }
+
 function Data.load()
     for _, k in ipairs(SECTIONS) do
         Data[k] = clean[k](DB.loadData(k)) or clean[k](Utils.copy(Config.Defaults[k]))
@@ -134,7 +151,7 @@ function Data.save(section, value)
 end
 
 function Data.reset(section)
-    return type(section) == 'string' and clean[section] and Data.save(section, Utils.copy(Config.Defaults[section])) or nil
+    return type(section) == 'string' and Data.save(section, Utils.copy(Config.Defaults[section])) or nil
 end
 
 function Data.crackerByItem(item)
@@ -150,5 +167,5 @@ end
 -- What clients need to know.
 function Data.public()
     local s = Data.settings
-    return { reach = s.reach, mode = s.mode, allowPlacing = s.allowPlacing, pickup = s.pickup }
+    return { reach = s.reach, allowPlacing = s.allowPlacing, pickup = s.pickup }
 end

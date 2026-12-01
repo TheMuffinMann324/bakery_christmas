@@ -170,17 +170,6 @@ export function Group({ title, text, children, actions }: { title: string; text?
   )
 }
 
-export function Grid({ title, children }: { title?: string; children: ReactNode }) {
-  return (
-    <section className="mb-5 last:mb-0">
-      {title && <h4 className="mb-2.5 text-[11px] font-black tracking-[0.16em] text-white uppercase">{title}</h4>}
-      <div className="grid grid-cols-2 overflow-hidden rounded-lg border border-white/[0.06] bg-white/[0.025] [&>*:last-child:nth-child(odd)]:col-span-2 [&>*:last-child:nth-child(odd)]:border-r-0 [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-white/[0.04] [&>*:nth-child(odd)]:border-r [&>*:nth-child(odd)]:border-white/[0.04]">
-        {children}
-      </div>
-    </section>
-  )
-}
-
 export function Row({ icon, title, text, children, wide }: { icon?: ReactNode; title: string; text?: string; children: ReactNode; wide?: boolean }) {
   return (
     <div className="flex min-w-0 items-center justify-between gap-4 px-4 py-3.5">
@@ -270,19 +259,5 @@ export function Stepper({ value, onChange, step, min, max, unit, full }: { value
       </div>
       <button type="button" className={btn} disabled={value >= max} onClick={() => onChange(fix(value + step))}><Plus className="size-3.5" /></button>
     </div>
-  )
-}
-
-/** Comma separated list edited as text (police jobs). */
-export function TagsField({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
-  const [text, setText] = useState(value.join(', '))
-  useEffect(() => { setText(value.join(', ')) }, [value.join(',')]) // eslint-disable-line react-hooks/exhaustive-deps
-  return (
-    <Input
-      className={cn(control, 'w-full text-right font-mono text-[12px] font-medium')}
-      value={text}
-      onChange={(e) => setText(e.target.value)}
-      onBlur={() => onChange(text.split(',').map((s) => s.trim()).filter(Boolean))}
-    />
   )
 }

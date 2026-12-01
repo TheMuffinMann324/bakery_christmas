@@ -4,12 +4,10 @@ import { cn } from '@/lib/utils'
 import { GIFTS, GIFT_LABEL, type Pool, type Reward, type RewardType } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import ItemImage from '@/components/ItemImage'
+import { TYPES, changeType, counted, odds, placeholder, totalWeight, unnamed } from './prizes'
 import { newId, useAdmin, useDraft } from './store'
 import { Cell, Confirm, DefaultsButton, EditorHeader, ListCard, ListRow, NoOpen, NumberInput, OpenChevron, SaveBar, Segmented, SelectField, Stepper, Toolbar, Warning, control } from './fields'
-
-const TYPES: { value: RewardType; label: string }[] = [
-  { value: 'item', label: 'Item' }, { value: 'money', label: 'Money' }, { value: 'event', label: 'Event' }, { value: 'nothing', label: 'Nothing' },
-]
 
 export default function Pools() {
   const { data, save, reset } = useAdmin()
@@ -72,10 +70,10 @@ function Editor({ pool, used, onBack, onChange, onDelete, canDelete }: {
   pool: Pool; used: string[]; onBack: () => void; canDelete: boolean; onChange: (fn: (p: Pool) => void) => void; onDelete: () => void
 }) {
   const [remove, setRemove] = useState<number | null>(null)
-  const total = pool.rewards.reduce((n, r) => n + Math.max(0, r.weight), 0)
+  const total = totalWeight(pool.rewards)
   const set = (i: number, fn: (r: Reward) => void) => onChange((p) => fn(p.rewards[i]))
-  const cols = '138px 92px minmax(0,1fr) minmax(0,1fr) 62px 62px 96px 62px 54px 30px 30px'
-  const missing = pool.rewards.filter((r) => r.type !== 'nothing' && !r.item).length
+  const cols = '36px 92px minmax(0,1fr) minmax(0,1fr) 62px 62px 96px 62px 54px 110px 30px 30px'
+  const missing = unnamed(pool.rewards)
 
   return (
     <div>
@@ -111,30 +109,25 @@ function Editor({ pool, used, onBack, onChange, onDelete, canDelete }: {
       <div className="overflow-x-auto rounded-lg border border-white/[0.06] bg-black/20">
         <div className="min-w-[960px]">
           <div className="grid items-center gap-2 border-b border-white/[0.06] px-3 py-2 text-[9.5px] font-extrabold tracking-[0.12em] text-white/35 uppercase" style={{ gridTemplateColumns: cols }}>
-            <span>Toy</span><span>Gives</span><span>Name</span><span>Label</span><span>Min</span><span>Max</span><span>Goes to</span><span>Weight</span><span>Odds</span><span title="Jackpot">JP</span><span />
+            <span /><span>Gives</span><span>Name</span><span>Label</span><span>Min</span><span>Max</span><span>Goes to</span><span>Weight</span><span>Odds</span><span title="The model that pops out of the cracker">Pops out</span><span title="Jackpot">JP</span><span />
           </div>
           {pool.rewards.length === 0 && <div className="px-4 py-6 text-center text-[11.5px] text-white/35">No prizes yet. Without any it's just the bang, the crown and the joke.</div>}
           {pool.rewards.map((r, i) => {
-            const counted = r.type === 'item' || r.type === 'money'
             return (
               <div key={i} className="grid items-center gap-2 border-b border-white/[0.04] px-3 py-2 last:border-0" style={{ gridTemplateColumns: cols }}>
-                <SelectField value={r.prop || 'none'} onChange={(v) => set(i, (x) => { x.prop = v === 'none' ? '' : v })}
-                  options={[{ value: 'none', label: 'None' }, ...GIFTS.map((g) => ({ value: g, label: <span className="flex items-center gap-1.5"><img src={`./props/gift_${g}.webp`} alt="" className="size-5 object-contain" />{GIFT_LABEL[g]}</span> }))]} />
-                <SelectField value={r.type} options={TYPES} onChange={(v) => set(i, (x) => {
-                  const was = x.type
-                  x.type = v as RewardType
-                  if (v === 'money') x.item = 'cash'
-                  else if (v === 'nothing' || was === 'money') x.item = ''
-                })} />
+                <ItemImage item={r.item} type={r.type} label={r.label} className="size-9" />
+                <SelectField value={r.type} options={TYPES} onChange={(v) => set(i, (x) => changeType(x, v as RewardType))} />
                 <Input className={cn(control, 'px-2 font-mono text-[11.5px] font-medium')} value={r.item} disabled={r.type === 'nothing'}
-                  placeholder={r.type === 'money' ? 'account' : r.type === 'event' ? 'event_name' : r.type === 'nothing' ? '-' : 'item_name'}
+                  placeholder={placeholder(r.type)}
                   onChange={(e) => set(i, (x) => { x.item = e.target.value.trim() })} />
                 <Input className={cn(control, 'px-2')} value={r.label} maxLength={48} onChange={(e) => set(i, (x) => { x.label = e.target.value })} />
-                <NumberInput className={cn(control, 'px-1 text-center', !counted && 'invisible')} min={1} value={r.min} onChange={(v) => set(i, (x) => { x.min = Math.max(1, Math.round(v)) })} />
-                <NumberInput className={cn(control, 'px-1 text-center', !counted && 'invisible')} min={1} value={r.max} onChange={(v) => set(i, (x) => { x.max = Math.max(1, Math.round(v)) })} />
+                <NumberInput className={cn(control, 'px-1 text-center', !counted(r.type) && 'invisible')} min={1} value={r.min} onChange={(v) => set(i, (x) => { x.min = Math.max(1, Math.round(v)) })} />
+                <NumberInput className={cn(control, 'px-1 text-center', !counted(r.type) && 'invisible')} min={1} value={r.max} onChange={(v) => set(i, (x) => { x.max = Math.max(1, Math.round(v)) })} />
                 <SelectField value={r.to} onChange={(v) => set(i, (x) => { x.to = v as Reward['to'] })} options={[{ value: 'winner', label: 'Winner' }, { value: 'loser', label: 'Loser' }, { value: 'both', label: 'Both' }]} />
                 <NumberInput className={cn(control, 'px-1 text-center')} min={0} value={r.weight} onChange={(v) => set(i, (x) => { x.weight = Math.max(0, Math.round(v)) })} />
-                <span className="tnum text-[12px] font-bold text-white/70">{total ? ((Math.max(0, r.weight) / total) * 100).toFixed(r.weight / total < 0.1 ? 1 : 0) : 0}%</span>
+                <span className="tnum text-[12px] font-bold text-white/70">{odds(r.weight, total)}</span>
+                <SelectField value={r.prop || 'none'} onChange={(v) => set(i, (x) => { x.prop = v === 'none' ? '' : v })}
+                  options={[{ value: 'none', label: 'None' }, ...GIFTS.map((g) => ({ value: g, label: GIFT_LABEL[g] }))]} />
                 <button type="button" aria-label="Jackpot" aria-pressed={r.jackpot} title="Jackpot: fanfare, extra confetti and an announcement" onClick={() => set(i, (x) => { x.jackpot = !x.jackpot })}
                   className={cn('flex size-7 items-center justify-center rounded-md transition hover:bg-white/[0.07]', r.jackpot ? 'text-warn' : 'text-white/20 hover:text-white/60')}><Star className={cn('size-4', r.jackpot && 'fill-current')} /></button>
                 <Button size="icon-sm" variant="ghost" className="hover:text-bad" aria-label="Remove prize" onClick={() => setRemove(i)}><Trash2 /></Button>
@@ -146,7 +139,7 @@ function Editor({ pool, used, onBack, onChange, onDelete, canDelete }: {
       <div className="mt-3 flex items-center justify-between gap-4">
         <Button size="sm" variant="secondary" onClick={() => onChange((p) => { p.rewards.push({ type: 'item', item: '', label: 'New prize', min: 1, max: 1, weight: 10, to: 'winner', prop: 'gift', jackpot: false }) })}><Plus /> Add prize</Button>
         <span className="text-right text-[11px] text-white/35">
-          {pool.rewards.some((r) => r.type === 'event') ? 'Events fire bakery_christmascrackers:reward:<name> on the server.' : 'Odds are for the first draw. A cracker never holds the same prize twice.'}
+          {pool.rewards.some((r) => r.type === 'event') ? 'Events fire bakery_christmas:reward:<name> on the server.' : 'Odds are for the first draw. A cracker never holds the same prize twice.'}
         </span>
       </div>
       <Confirm open={remove !== null} onOpenChange={(v) => { if (!v) setRemove(null) }} title={`Remove ${remove !== null ? pool.rewards[remove]?.label || 'this prize' : ''}?`} text="It's taken out when you save." confirm="Remove"

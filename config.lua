@@ -1,6 +1,6 @@
 Config = {}
 
--- Crackers, loot pools, jokes and gameplay settings are edited in game: /crackers opens the admin panel.
+-- Every activity is set up in game: /christmas opens the admin panel.
 -- This file holds what needs a restart, plus the factory defaults the panel's "Defaults" button restores.
 
 -- ============================================================
@@ -18,15 +18,19 @@ Config.DebugCommand = 'crackerdebug'    -- admins only
 --   /crackerdebug easy | normal | hard how hard the NPC pulls
 --   /crackerdebug jackpot              force a jackpot (toggle)
 --   /crackerdebug pay                  real prizes, on by default (toggle)
+Config.AdventDebugCommand = 'adventdebug'   -- admins only
+--   /adventdebug <day>                 pretend it's that day of December, for you only. No day: back to the real date
+--   /adventdebug reset                 shut all of your own doors
+--   /adventdebug item                  a calendar
 
 -- ============================================================
 -- Admins
 -- ============================================================
 -- Anyone with this ace, or a license listed below, can open the admin panel.
--- server.cfg:  add_ace group.admin bakery_christmascrackers.admin allow
+-- server.cfg:  add_ace group.admin bakery_christmas.admin allow
 Config.Admin = {
-    Ace = 'bakery_christmascrackers.admin',
-    Command = 'crackers',
+    Ace = 'bakery_christmas.admin',
+    Command = 'christmas',
     Licenses = {
         --'license:1234567890abcdef',
     },
@@ -36,6 +40,7 @@ Config.Admin = {
 -- Commands and keys
 -- ============================================================
 Config.Commands = {
+    advent = 'advent',              -- holds up your advent calendar, or hands you one if that's switched on ('' = no command)
     crown = 'crown',                -- takes your paper crown off ('' = no command)
     claim = 'crackerclaim',         -- collects prizes you had no room for ('' = no command)
 }
@@ -45,7 +50,7 @@ Config.Commands = {
 Config.Keys = {
     use    = { id = 38, label = 'E' },      -- put a cracker down, pull
     place  = { id = 47, label = 'G' },      -- look for somewhere to put the cracker you're holding
-    cancel = { id = 73, label = 'X' },      -- put it away / let go
+    cancel = { id = 73, label = 'X' },      -- put it away / let go while waiting
 }
 
 -- Usable items that open into crackers.
@@ -83,7 +88,11 @@ Config.Text = {
     tooFar = 'Too far away.', busy = 'Someone is already using it.', otherSide = 'Stand on the other side of it.', gone = 'It\'s gone.',
     tooMany = 'You\'ve put down as many crackers as you can.', notYours = 'That isn\'t your cracker.', noRoom = 'You have no room for it.',
     owed = 'No room for your prize. Use /%s when you have space.', claimed = 'You collected %d prize(s).', nothingOwed = 'Nothing waiting for you.',
-    cancelled = 'You both let go. The cracker is fine.', noCrown = 'You aren\'t wearing a crown.', boxOpened = 'You opened the box.',
+    cancelled = 'The pull was interrupted. The cracker is fine.', noCrown = 'You aren\'t wearing a crown.', boxOpened = 'You opened the box.',
+    adventOff = 'The advent calendar is switched off.', adventNone = 'You need an advent calendar.', adventClosed = 'The doors open in December.',
+    adventLocked = 'No peeking! That one opens on %d December.', adventMissed = 'That door\'s day has passed.', adventOpened = 'You\'ve already opened that one.',
+    adventGiven = 'Here\'s your advent calendar. Use it to hold it up.', adventClaimed = 'You\'ve already had your free calendar this year.',
+    adventBonus = '%s opened every door of their advent calendar!',
     jackpot = '%s just won %s from a Christmas cracker!', vehicle = 'Get out of the vehicle first.',
 }
 
@@ -120,7 +129,7 @@ Config.Defaults.crackers = {
 }
 
 -- Every pull rolls the crown, the joke and the big confetti on their own chance, then draws minDraws-maxDraws different
--- prizes by weight. type: item, money, event (fires bakery_christmascrackers:reward:<item> on the server) or nothing.
+-- prizes by weight. type: item, money, event (fires bakery_christmas:reward:<item> on the server) or nothing.
 -- to: winner, loser or both. prop: the toy that pops out (comb, top, dice, cards, yoyo, ring, whistle, gift, '').
 Config.Defaults.pools = {
     { id = 'classic', label = 'Classic', crownChance = 100, crownFor = 'winner', jokeChance = 100, confettiChance = 35, minDraws = 1, maxDraws = 1, rewards = {
@@ -163,3 +172,48 @@ Config.Defaults.jokes = {
     { q = 'How much did Santa pay for his sleigh?', a = 'Nothing, it was on the house.' },
     { q = 'Why don\'t penguins fly?', a = 'They\'re not tall enough to be pilots.' },
 }
+
+-- ---------- advent calendar ----------
+
+Config.Defaults.adventSettings = {
+    enabled = true,
+    item = 'advent_calendar',
+    catchUp = 'always',             -- doors whose day has passed: 'always' open until lastDay, 'days' for catchUpDays, or 'never'
+    catchUpDays = 3,
+    lastDay = 31,                   -- day of December catching up ends
+    hourOffset = 0,                 -- hours to add to the server's clock, so doors open at your midnight
+    freeClaim = true,               -- /advent gives everyone one calendar a year
+    announceBonus = true,           -- tell everyone when somebody opens the last door
+}
+
+-- The calendar's own loot pools (crackers have theirs).
+Config.Defaults.adventPools = {
+    { id = 'small', label = 'Small surprises', rewards = {
+        { type = 'item', item = 'cracker_red',    label = 'Classic cracker', min = 1, max = 2, weight = 30 },
+        { type = 'item', item = 'cracker_candy',  label = 'Candy cane cracker', min = 1, max = 2, weight = 25 },
+        { type = 'item', item = 'cracker_yoyo',   label = 'Yo-yo',           min = 1, max = 1, weight = 15 },
+        { type = 'money', item = 'cash',          label = 'Pocket money',    min = 50, max = 200, weight = 30 },
+    } },
+    { id = 'big', label = 'Big surprises', rewards = {
+        { type = 'item', item = 'cracker_gold',   label = 'Luxury cracker',  min = 1, max = 2, weight = 40 },
+        { type = 'item', item = 'cracker_box',    label = 'Box of crackers', min = 1, max = 1, weight = 20 },
+        { type = 'money', item = 'cash',          label = 'Christmas bonus', min = 500, max = 1500, weight = 40 },
+    } },
+}
+
+-- Doors 1-24, then 25: the bonus for opening every door. type 'prizes' gives everything listed, 'pool' draws from a pool.
+Config.Defaults.adventDoors = {}
+for day = 1, 25 do
+    Config.Defaults.adventDoors[day] = { day = day, type = 'pool', pool = day % 6 == 0 and 'big' or 'small', draws = 1, prizes = {}, note = '' }
+end
+Config.Defaults.adventDoors[1] = { day = 1, type = 'prizes', pool = '', draws = 1, note = 'It begins!', prizes = {
+    { type = 'item', item = 'cracker_red', label = 'Classic cracker', amount = 2 },
+} }
+Config.Defaults.adventDoors[24] = { day = 24, type = 'prizes', pool = '', draws = 1, note = 'Merry Christmas!', prizes = {
+    { type = 'money', item = 'cash', label = 'Christmas money', amount = 5000 },
+    { type = 'item', item = 'cracker_box', label = 'Box of crackers', amount = 1 },
+} }
+Config.Defaults.adventDoors[25] = { day = 25, type = 'prizes', pool = '', draws = 1, note = 'You opened every single door.', prizes = {
+    { type = 'money', item = 'cash', label = 'Every door bonus', amount = 10000 },
+    { type = 'item', item = 'cracker_ring', label = 'Ruby ring', amount = 1 },
+} }

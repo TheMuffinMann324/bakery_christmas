@@ -76,7 +76,7 @@ end
 -- ---------- Notifications / admin ----------
 
 function Bridge.notify(src, message, kind)
-    TriggerClientEvent('bakery_christmascrackers:client:notify', src, message, kind or 'info')
+    TriggerClientEvent('bakery_christmas:client:notify', src, message, kind or 'info')
 end
 
 function Bridge.isAdmin(src)

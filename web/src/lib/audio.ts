@@ -20,7 +20,7 @@ function load(name: string) {
 
 // The bang has to land on the frame it happens, so it's decoded up front.
 export function preload() {
-  for (const n of ['snap1', 'snap2', 'snap3', 'strain', 'tear', 'rustle', 'grab', 'place', 'win', 'jackpot', 'joke', 'punchline', 'blower', 'dud', 'crown', 'tick']) void load(n)
+  for (const n of ['snap1', 'snap2', 'snap3', 'strain', 'tear', 'rustle', 'grab', 'place', 'win', 'jackpot', 'joke', 'punchline', 'blower', 'dud', 'crown', 'tick', 'door', 'doorhover', 'doorlocked', 'doorprize']) void load(n)
 }
 
 export async function play(name: string, volume = 0.5, pan = 0) {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Kbd } from '@/components/common'
+import ItemImage from '@/components/ItemImage'
 import { play } from '@/lib/audio'
 import { list, type BarState, type ResultState, type TugState } from '@/lib/types'
 
@@ -82,23 +83,24 @@ export function Result({ state, onDone }: { state: ResultState; onDone: () => vo
     return () => timers.forEach((t) => window.clearTimeout(t))
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const rows: { icon: string; title: string; sub: string; jackpot?: boolean }[] = []
+  const rows: { item?: string; type: string; title: string; sub: string; jackpot?: boolean }[] = []
   for (const p of list<ResultState['prizes'][number]>(state.prizes)) {
     if (p.to !== 'both' && (p.to === 'winner') !== state.won) continue
     rows.push({
-      icon: p.prop ? `gift_${p.prop}` : `${state.design}`,
+      item: p.item,
+      type: p.type,
       title: p.label,
       sub: p.type === 'nothing' ? 'Better luck next time' : p.type === 'money' ? `$${p.amount.toLocaleString('en-US')}` : p.jackpot ? 'Jackpot' : p.amount > 1 ? `x${p.amount}` : 'Yours to keep',
       jackpot: p.jackpot,
     })
   }
-  if (state.crown) rows.push({ icon: `crown_${state.crown}`, title: 'Paper crown', sub: CROWN[state.crown] ?? '' })
+  if (state.crown) rows.push({ item: state.crownItem || 'paper_crown', type: 'item', title: 'Paper crown', sub: CROWN[state.crown] ?? '' })
 
   return (
     <div className={cn('pointer-events-none fixed top-[16%] right-8 z-30 w-[300px] transition-all duration-300', leaving && 'translate-x-4 opacity-0')}>
       <div className="slide-in-right overflow-hidden rounded-lg border border-white/[0.07] bg-panel/92 shadow-[0_12px_40px_rgba(0,0,0,0.7)]">
         <div className="flex items-center gap-3 px-4 pt-3.5 pb-3">
-          <img src={`./props/${state.design}.webp`} alt="" className="size-11 object-contain" />
+          <ItemImage item={state.item} label="Cracker" className="size-11" />
           <div className="min-w-0">
             <div className="text-[10px] font-extrabold tracking-[0.16em] text-white/40 uppercase">{state.test ? 'Test pull' : `With ${state.other}`}</div>
             <div className="mt-0.5 truncate text-[19px] leading-tight font-black tracking-tight uppercase">
@@ -109,7 +111,7 @@ export function Result({ state, onDone }: { state: ResultState; onDone: () => vo
         <div className="border-t border-white/[0.06]">
           {rows.map((r, i) => (
             <div key={i} className="fade-up flex items-center gap-3 border-b border-white/[0.04] px-4 py-2 last:border-0" style={{ animationDelay: `${180 + i * 140}ms` }}>
-              <img src={`./props/${r.icon}.webp`} alt="" className="size-9 object-contain" />
+              <ItemImage item={r.item} type={r.type} label={r.title} className="size-10" />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[13px] font-bold">{r.title}</div>
                 <div className={cn('text-[11px]', r.jackpot ? 'font-bold text-warn' : 'text-white/40')}>{r.sub}</div>

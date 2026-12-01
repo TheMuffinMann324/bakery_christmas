@@ -7,15 +7,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { Empty, StatTile, toast } from '@/components/common'
+import ItemImage from '@/components/ItemImage'
+import { act } from './prizes'
 import { ago, newId, useAdmin, useDraft } from './store'
 import { Cell, Confirm, DefaultsButton, Group, ListCard, ListRow, NoOpen, Pill, Row, SaveBar, Segmented, SelectField, Stepper, TextField, Toolbar, Warning, control } from './fields'
-
-async function run(name: string, args: unknown, close = false) {
-  const res = await call<{ ok: boolean; error?: string }>(name, args)
-  if (!res?.ok) { toast(res?.error || 'That didn\'t work.', 'error'); return false }
-  if (close) await nui('admin:close')
-  return true
-}
 
 // ---------- live ----------
 
@@ -97,7 +92,7 @@ function Thumb({ design, className }: { design: Design; className?: string }) {
 export function Crackers() {
   const { data, save, reset } = useAdmin()
   const { draft, dirty, update, discard } = useDraft(data.crackers)
-  const cols = '44px minmax(0,1.2fr) minmax(0,1fr) 150px 150px 44px 204px'
+  const cols = '44px minmax(0,1.2fr) minmax(0,1fr) 168px 140px 44px 204px'
   const set = (i: number, fn: (c: Cracker) => void) => update((d) => fn(d[i]))
   const saved = (c: Cracker) => !dirty && data.crackers.some((x) => x.id === c.id)
   const names = draft.map((c) => c.item)
@@ -113,7 +108,7 @@ export function Crackers() {
       <ListCard cols={cols} head={['', 'Name', 'Item', 'Looks like', 'Loot pool', 'On', '']} count={draft.length} empty="No crackers yet.">
         {draft.map((c, i) => (
           <ListRow key={c.id} cols={cols}>
-            <Thumb design={c.design} className={cn('size-10', !c.enabled && 'opacity-40')} />
+            <ItemImage item={c.item} label={c.label} className={cn('size-10', !c.enabled && 'opacity-40')} />
             <Input className={control} value={c.label} maxLength={48} aria-label="Name" onChange={(e) => set(i, (x) => { x.label = e.target.value })} />
             <Input className={cn(control, 'font-mono text-[12px] font-medium')} value={c.item} placeholder="item_name" aria-label="Item" onChange={(e) => set(i, (x) => { x.item = e.target.value.trim() })} />
             <SelectField value={c.design} onChange={(v) => set(i, (x) => { x.design = v as Design })}
@@ -121,8 +116,8 @@ export function Crackers() {
             <SelectField value={data.pools.some((p) => p.id === c.pool) ? c.pool : data.pools[0]?.id ?? ''} onChange={(v) => set(i, (x) => { x.pool = v })} options={data.pools.map((p) => ({ value: p.id, label: p.label }))} />
             <Switch checked={c.enabled} onCheckedChange={(v) => set(i, (x) => { x.enabled = v })} aria-label="Enabled" />
             <div className="flex justify-end gap-1">
-              <Button size="sm" variant="secondary" disabled={!saved(c)} title={saved(c) ? undefined : 'Save first'} onClick={() => run('admin:test', { id: c.id }, true)}><Play /> Test</Button>
-              <Button size="sm" variant="ghost" disabled={!saved(c)} title="Puts 5 in your inventory" onClick={async () => { if (await run('admin:give', { id: c.id })) toast('5 added to your inventory.', 'success') }}><PackagePlus /> Give</Button>
+              <Button size="sm" variant="secondary" disabled={!saved(c)} title={saved(c) ? undefined : 'Save first'} onClick={() => act('admin:test', { id: c.id }, true)}><Play /> Test</Button>
+              <Button size="sm" variant="ghost" disabled={!saved(c)} title="Puts 5 in your inventory" onClick={async () => { if (await act('admin:give', { id: c.id })) toast('5 added to your inventory.', 'success') }}><PackagePlus /> Give</Button>
               <Button size="icon-sm" variant="ghost" className="hover:text-bad" aria-label="Remove" onClick={() => update((d) => { d.splice(i, 1) })}><Trash2 /></Button>
             </div>
           </ListRow>
@@ -235,13 +230,13 @@ export function DebugSection() {
       <Group title="Try it" text="The panel closes and you're holding or facing a cracker. No item needed.">
         <Row title="Cracker" wide><SelectField value={cracker} onChange={setCracker} options={data.crackers.map((c) => ({ value: c.id, label: c.label }))} /></Row>
         <Row title="Hold one out, or put it on a table" text="Stand still and the NPC takes the other end. Place it, take an end, and it comes to the other side" wide>
-          <Button size="sm" onClick={() => run('admin:debugRun', { what: 'hold', id: cracker }, true)}><Hand /> Give me one</Button>
+          <Button size="sm" onClick={() => act('admin:debugRun', { what: 'hold', id: cracker }, true)}><Hand /> Give me one</Button>
         </Row>
         <Row title="Take one from the NPC" text="It holds one out to you, so you're the second player" wide>
-          <Button size="sm" onClick={() => run('admin:debugRun', { what: 'offer', id: cracker }, true)}><UserRound /> NPC offers</Button>
+          <Button size="sm" onClick={() => act('admin:debugRun', { what: 'offer', id: cracker }, true)}><UserRound /> NPC offers</Button>
         </Row>
         <Row title="Skip to the pull" text="No walking up, straight to the tug" wide>
-          <Button size="sm" variant="secondary" onClick={() => run('admin:test', { id: cracker }, true)}><Play /> Pull now</Button>
+          <Button size="sm" variant="secondary" onClick={() => act('admin:test', { id: cracker }, true)}><Play /> Pull now</Button>
         </Row>
       </Group>
     </div>

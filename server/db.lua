@@ -23,6 +23,47 @@ function DB.init()
     local has = MySQL.scalar.await([[SELECT COUNT(*) FROM information_schema.COLUMNS
         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'crackers_owed' AND COLUMN_NAME = 'meta']])
     if tonumber(has) == 0 then MySQL.query.await('ALTER TABLE `crackers_owed` ADD COLUMN `meta` TEXT NULL') end
+    -- one row per opened door; 25 is the bonus, 100 the free calendar
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `christmas_advent` (
+            `owner` VARCHAR(80) NOT NULL, `year` SMALLINT NOT NULL, `day` TINYINT UNSIGNED NOT NULL,
+            `opened_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (`owner`, `year`, `day`), KEY `year_day` (`year`, `day`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ]])
+end
+
+-- { [day] = true }
+function DB.advent(owner, year)
+    local out = {}
+    for _, r in ipairs(MySQL.query.await('SELECT day FROM christmas_advent WHERE owner = ? AND year = ?', { owner, year }) or {}) do
+        out[tonumber(r.day)] = true
+    end
+    return out
+end
+
+-- True only for the call that added the row.
+function DB.adventMark(owner, year, day)
+    return (MySQL.update.await('INSERT IGNORE INTO christmas_advent (owner, year, day) VALUES (?, ?, ?)', { owner, year, day }) or 0) > 0
+end
+
+function DB.adventUnmark(owner, year, day)
+    MySQL.query.await('DELETE FROM christmas_advent WHERE owner = ? AND year = ? AND day = ?', { owner, year, day })
+end
+
+function DB.adventClear(owner, year)
+    MySQL.query.await('DELETE FROM christmas_advent WHERE owner = ? AND year = ? AND day <= 25', { owner, year })
+end
+
+function DB.adventStats(year, today)
+    local doors = {}
+    for day = 1, 24 do doors[day] = 0 end
+    local finished = 0
+    for _, r in ipairs(MySQL.query.await('SELECT day, COUNT(*) AS n FROM christmas_advent WHERE year = ? AND day <= 25 GROUP BY day', { year }) or {}) do
+        local day = tonumber(r.day)
+        if day == 25 then finished = tonumber(r.n) elseif doors[day] then doors[day] = tonumber(r.n) end
+    end
+    local players = tonumber(MySQL.scalar.await('SELECT COUNT(DISTINCT owner) FROM christmas_advent WHERE year = ? AND day <= 24', { year })) or 0
+    return { doors = doors, finished = finished, players = players, today = doors[today] or 0 }
 end
 
 function DB.loadData(k)
@@ -49,7 +90,7 @@ function DB.loadPlaced()
 end
 
 function DB.savePlaced(p)
-    MySQL.query.await('INSERT INTO crackers_placed (id, data) VALUES (?, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)', { p.id,
+    MySQL.query.await('INSERT INTO crackers_placed (id, data) VALUES (?, ?)', { p.id,
         json.encode({ cracker = p.cracker, x = p.x, y = p.y, z = p.z, h = p.h, bucket = p.bucket, owner = p.owner, at = p.at }) })
 end
 

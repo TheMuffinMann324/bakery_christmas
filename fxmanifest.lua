@@ -2,10 +2,10 @@ fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
 
-name 'bakery_christmascrackers'
+name 'bakery_christmas'
 author 'Bakery'
-description 'Christmas crackers - place them, hold one out, and pull them with another player'
-version '1.0.1'
+description 'Christmas activities - crackers to pull with other players, and an advent calendar with doors that open'
+version '2.0.0'
 
 ui_page 'web/dist/index.html'
 
@@ -17,12 +17,14 @@ files {
 }
 
 data_file 'DLC_ITYP_REQUEST' 'stream/bcc_props.ytyp'
+data_file 'DLC_ITYP_REQUEST' 'stream/bad_props.ytyp'
 
 shared_scripts {
     '@ox_lib/init.lua',
     'config.lua',
     'shared/utils.lua',
     'shared/props.lua',
+    'shared/advent.lua',
 }
 
 client_scripts {
@@ -30,10 +32,11 @@ client_scripts {
     'client/nui.lua',
     'client/world.lua',
     'client/effects.lua',
-    'client/pull.lua',
-    'client/hold.lua',
-    'client/placed.lua',
-    'client/debug.lua',
+    'client/crackers/pull.lua',
+    'client/crackers/hold.lua',
+    'client/crackers/placed.lua',
+    'client/crackers/debug.lua',
+    'client/advent.lua',
     'client/main.lua',
 }
 
@@ -43,9 +46,11 @@ server_scripts {
     'server/db.lua',
     'server/data.lua',
     'server/rewards.lua',
-    'server/crackers.lua',
-    'server/pulls.lua',
-    'server/debug.lua',
+    'server/crackers/crackers.lua',
+    'server/crackers/pulls.lua',
+    'server/crackers/debug.lua',
+    'server/advent/data.lua',
+    'server/advent/advent.lua',
     'server/admin.lua',
     'server/main.lua',
 }

@@ -7,6 +7,7 @@ INSERT IGNORE INTO `items` (`name`, `label`, `weight`) VALUES
     ('cracker_gold', 'Luxury cracker', 1),
     ('cracker_box', 'Box of crackers', 1),
     ('paper_crown', 'Paper crown', 1),
+    ('advent_calendar', 'Advent calendar', 1),
     ('cracker_comb', 'Pocket comb', 1),
     ('cracker_top', 'Spinning top', 1),
     ('cracker_dice', 'Pair of dice', 1),

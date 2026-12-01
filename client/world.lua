@@ -1,6 +1,6 @@
 -- Local props: spawning, posing, and keeping every player's held cracker and paper crown attached.
 -- Nothing here is networked. Each client builds what it sees from player state, so it works for late joiners too.
-World = { hide = {}, reserved = {} }
+World = { hide = {} }
 
 local deg, asin, atan = math.deg, math.asin, math.atan
 
@@ -71,6 +71,34 @@ function World.stop(ped, clip)
     StopAnimTask(ped, Config.Animations.dict, clip, -4.0)
 end
 
+function World.stopAll(ped)
+    for _, clip in ipairs(Props.clips) do World.stop(ped, clip) end
+end
+
+-- Keeps a set of controls off for this frame: the ones that would fight, aim or change weapon, and any others given.
+local BLOCKED = { 24, 25, 37, 140, 141, 142, 257 }
+
+function World.block(...)
+    for _, c in ipairs(BLOCKED) do DisableControlAction(0, c, true) end
+    for _, c in ipairs({ ... }) do DisableControlAction(0, c, true) end
+end
+
+-- The whole body, for a pose nothing else may touch: not the idle under it, not looking round, IK, fidgets or gestures.
+function World.hold(ped, clip, on)
+    SetPedCanHeadIk(ped, not on)
+    SetPedCanArmIk(ped, not on)
+    SetPedCanLegIk(ped, not on)
+    SetPedCanTorsoIk(ped, not on)
+    SetPedCanPlayAmbientAnims(ped, not on)
+    SetPedCanPlayAmbientBaseAnims(ped, not on)
+    SetPedCanPlayGestureAnims(ped, not on)
+    SetPedCanPlayVisemeAnims(ped, not on, 0)
+    if not on then return World.stop(ped, clip) end
+    TaskClearLookAt(ped)
+    local dict = Config.Animations.dict
+    if World.loadDict(dict) then TaskPlayAnim(ped, dict, clip, 4.0, -4.0, -1, 1, 0.0, false, false, false) end
+end
+
 function World.playing(ped, clip)
     return IsEntityPlayingAnim(ped, Config.Animations.dict, clip, 3)
 end
@@ -108,14 +136,17 @@ function World.grip(ped, along)
     return GetPedBoneCoords(ped, Props.hand, o.x + math.cos(a) * d, o.y + math.sin(a) * d, o.z)
 end
 
-function World.toHand(e, ped)
-    local o = Props.handOffset
-    AttachEntityToEntity(e, ped, GetPedBoneIndex(ped, Props.hand), o.x, o.y, o.z, 0.0, 0.0, Props.handAngle, false, false, false, false, 2, true)
+local function attach(e, ped, bone, o, rx, ry, rz)
+    AttachEntityToEntity(e, ped, GetPedBoneIndex(ped, bone), o.x, o.y, o.z, rx, ry, rz, false, false, false, false, 2, true)
 end
 
-function World.toHead(e, ped)
-    local o = Config.CrownOffset
-    AttachEntityToEntity(e, ped, GetPedBoneIndex(ped, Config.CrownBone), o.x, o.y, o.z, 0.0, 0.0, 0.0, false, false, false, false, 2, true)
+function World.toHand(e, ped) attach(e, ped, Props.hand, Props.handOffset, 0.0, 0.0, Props.handAngle) end
+function World.toHead(e, ped) attach(e, ped, Config.CrownBone, Config.CrownOffset, 0.0, 0.0, 0.0) end
+
+-- The calendar, as everyone else sees it.
+function World.toChest(e, ped)
+    local r = AdventProps.rot
+    attach(e, ped, AdventProps.bone, AdventProps.offset, r.x, r.y, r.z)
 end
 
 -- Sitting in a chair, in an emote that owns the body, ... : don't walk or turn this ped.
@@ -127,7 +158,7 @@ end
 
 local rigs = {}         -- [server id] = { hold = { model, entity, ped }, crown = { ... } }
 
-local function part(rig, key, model, ped, attach)
+local function part(rig, key, model, ped, fix)
     local p = rig[key]
     if p and (p.model ~= model or p.ped ~= ped or not DoesEntityExist(p.entity)) then
         World.delete(p.entity)
@@ -136,7 +167,7 @@ local function part(rig, key, model, ped, attach)
     if model and not p then
         local e = World.spawn(model, GetEntityCoords(ped))
         if e then
-            attach(e, ped)
+            fix(e, ped)
             rig[key] = { model = model, entity = e, ped = ped }
         end
     end
@@ -149,20 +180,36 @@ local function drop(id)
     rigs[id] = nil
 end
 
-function World.refresh(id, player)
-    local ped = GetPlayerPed(player)
-    local state = Player(id).state
-    local hold, crown = state.bccHold, state.bccCrown
-    local model = hold and hold.m == 'hold' and Props.isDesign[hold.d] and not World.hide[id] and Props.whole(hold.d) or nil
-    local hat = crown and Props.isCrown[crown.c] and 'bcc_crown_' .. crown.c or nil
-    if not rigs[id] and not model and not hat then return end
-    rigs[id] = rigs[id] or {}
-    part(rigs[id], 'hold', model, ped, World.toHand)
-    part(rigs[id], 'crown', hat, ped, World.toHead)
-    if not next(rigs[id]) then rigs[id] = nil end
+-- Player state as a table. Players can write their own, so nothing about it can be taken for granted.
+local function stateOf(id, key)
+    local v = Player(id).state[key]
+    return type(v) == 'table' and v or {}
 end
 
--- Players close enough to matter, refreshed a few times a second: { id, player, ped, design }
+-- A key of a set, whatever it is asked with.
+local function has(set, v) return type(v) == 'string' and set[v] end
+
+function World.refresh(id, player)
+    local ped = GetPlayerPed(player)
+    local hold, crown, shown = stateOf(id, 'bccHold'), stateOf(id, 'bccCrown'), not World.hide[id]
+    local model = shown and hold.m == 'hold' and has(Props.isDesign, hold.d) and Props.whole(hold.d) or nil
+    local calendar = shown and hold.m == 'advent' and AdventProps.full or nil
+    local hat = has(Props.isCrown, crown.c) and 'bcc_crown_' .. crown.c or nil
+    if not rigs[id] and not model and not hat and not calendar then return end
+    local rig = rigs[id] or {}
+    rigs[id] = rig
+    part(rig, 'hold', model, ped, World.toHand)
+    part(rig, 'crown', hat, ped, World.toHead)
+    part(rig, 'calendar', calendar, ped, World.toChest)
+    if not next(rig) and rigs[id] == rig then rigs[id] = nil end
+end
+
+function World.refreshNow(id)
+    local player = GetPlayerFromServerId(id)
+    if player ~= -1 then World.refresh(id, player) end
+end
+
+-- Other players nearby holding a cracker out, refreshed a few times a second: { id, ped }
 World.holders = {}
 
 CreateThread(function()
@@ -174,8 +221,8 @@ CreateThread(function()
             if ped ~= 0 and #(GetEntityCoords(ped) - me) < 90.0 then
                 seen[id] = true
                 World.refresh(id, player)
-                local hold = Player(id).state.bccHold
-                if hold and hold.m == 'hold' and not hold.x and player ~= PlayerId() then holders[#holders + 1] = { id = id, ped = ped, design = hold.d } end
+                local hold = stateOf(id, 'bccHold')
+                if hold.m == 'hold' and not hold.x and has(Props.isDesign, hold.d) and player ~= PlayerId() then holders[#holders + 1] = { id = id, ped = ped } end
             end
         end
         for id in pairs(rigs) do
@@ -190,10 +237,5 @@ end)
 
 AddEventHandler('onResourceStop', function(name)
     if name ~= GetCurrentResourceName() then return end
-    for e in pairs(made) do
-        if DoesEntityExist(e) then
-            SetEntityAsMissionEntity(e, true, true)
-            DeleteEntity(e)
-        end
-    end
+    for e in pairs(made) do World.delete(e) end
 end)

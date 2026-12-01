@@ -13,8 +13,8 @@ function Utils.uid(prefix)
 end
 
 function Utils.find(list, id)
-    for i, v in ipairs(list) do
-        if v.id == id then return v, i end
+    for _, v in ipairs(list) do
+        if v.id == id then return v end
     end
 end
 
@@ -26,10 +26,24 @@ function Utils.finite(value, fallback)
     return fallback
 end
 
+-- At most max characters of v, trimmed, without control characters, and never cut half way through a character.
+function Utils.text(v, max)
+    v = type(v) == 'string' and v:gsub('%c', ' '):match('^%s*(.-)%s*$') or ''
+    if not utf8.len(v) then v = v:gsub('[\128-\255]', '') end
+    local stop = utf8.offset(v, max + 1)
+    return stop and v:sub(1, stop - 1) or v
+end
+
 function Utils.round(n, p)
     local m = 10 ^ (p or 3)
     return math.floor(n * m + 0.5) / m
 end
+
+-- Ignoring height.
+function Utils.flat(v) return vector3(v.x, v.y, 0.0) end
+function Utils.flatDist(a, b) return #(Utils.flat(a) - Utils.flat(b)) end
+
+function Utils.ease(t) return t * t * (3 - 2 * t) end
 
 function Utils.copy(t)
     if type(t) ~= 'table' then return t end
@@ -44,5 +58,5 @@ function Utils.along(h)
 end
 
 function Utils.debug(...)
-    if Config.Debug then print('^5[bakery_christmascrackers]^7', ...) end
+    if Config.Debug then print('^5[bakery_christmas]^7', ...) end
 end

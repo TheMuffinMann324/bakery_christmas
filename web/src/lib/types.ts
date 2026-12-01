@@ -30,13 +30,28 @@ export interface LiveData {
 }
 export interface DebugState { on: boolean; outcome: 'random' | 'win' | 'lose'; npc: 'easy' | 'normal' | 'hard'; jackpot: boolean; pay: boolean }
 
-export interface AdminData { settings: Settings; crackers: Cracker[]; pools: Pool[]; jokes: Joke[]; live: LiveData; debug: DebugState; debugAllowed: boolean }
+export interface AdminData { settings: Settings; crackers: Cracker[]; pools: Pool[]; jokes: Joke[]; live: LiveData; debug: DebugState; debugAllowed: boolean
+  adventSettings: AdventSettings; adventDoors: AdventDoor[]; adventPools: AdventPool[]; advent: AdventLiveData }
+
+// ---------- advent calendar ----------
+
+export interface AdventSettings {
+  enabled: boolean; item: string; catchUp: 'always' | 'days' | 'never'; catchUpDays: number; lastDay: number; hourOffset: number; freeClaim: boolean; announceBonus: boolean
+}
+export interface AdventPrize { type: RewardType; item: string; label: string; amount: number }
+/** day 25 is the bonus for opening all of them */
+export interface AdventDoor { day: number; type: 'prizes' | 'pool'; pool: string; draws: number; prizes: AdventPrize[]; note: string }
+export interface PoolReward { type: RewardType; item: string; label: string; min: number; max: number; weight: number }
+export interface AdventPool { id: string; label: string; rewards: PoolReward[] }
+export interface AdventLiveData { doors: number[]; finished: number; players: number; today: number; day: number; left: number; open: number; debugDay?: number | null }
+export interface AdventView { day: number; left: number; states: ('opened' | 'ready' | 'locked' | 'missed')[]; opened: number; bonus: boolean }
+export interface AdventPrizeCard { day: number; prizes: { type: RewardType; item?: string; label: string; amount: number }[]; bonus?: AdventPrizeCard['prizes']; note?: string }
 
 export interface TugState { names: { a: string; b: string }; me: 'a' | 'b'; mode: 'tug' | 'luck'; tension: number; pos: number }
 export interface BarState { title: string; keys: [string, string][]; level: 'ok' | 'warn' | 'bad' }
-export interface ResultPrize { type: RewardType; label: string; amount: number; to: 'winner' | 'loser' | 'both'; prop: string; jackpot: boolean }
+export interface ResultPrize { type: RewardType; item?: string; label: string; amount: number; to: 'winner' | 'loser' | 'both'; prop: string; jackpot: boolean }
 export interface ResultState {
-  won: boolean; other: string; winner: string; prizes: ResultPrize[]; joke?: Joke; crown?: string; jackpot: boolean; design: Design; test?: boolean
+  won: boolean; other: string; winner: string; prizes: ResultPrize[]; joke?: Joke; crown?: string; jackpot: boolean; item?: string; crownItem?: string; test?: boolean
 }
 
 /** Lua sends an empty table as {} - turn anything that isn't a list into one. */
