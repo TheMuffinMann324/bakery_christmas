@@ -1,31 +1,82 @@
 # Bakery Christmas
 
-Three Christmas activities for FiveM, set up from one in-game admin panel.
+Three Christmas activities for FiveM: **crackers**, an **advent calendar** and a **community Christmas tree**. Everything is set up in game from one admin panel, and all models, animations and sounds are included.
+
+---
+
+## Christmas crackers
+
+Hold a cracker out to another player, or leave it on a table for anyone to grab. Both players tap to win the tug of war, and the winner gets the prizes.
 
 | Hold one out | Pull | Snap |
-| --- | --- | --- |
+| :---: | :---: | :---: |
 | ![A player holding a cracker out to another](docs/images/offer.jpg) | ![Two players pulling a cracker, with the tug of war bar](docs/images/tug.jpg) | ![The torn cracker, confetti and the prizes added to the inventory](docs/images/snap.jpg) |
 
-### Christmas crackers
-Hold a cracker out to another player, or leave it on a table for anyone to grab. Tap to win the tug of war, and the winner gets the prizes.
+**How to play**
 
-### Advent calendar
-Every character gets their own calendar. Hold it up and open today's door on the model, with prizes behind each one and a bonus for all 24.
+1. Use a cracker to hold it out.
+2. Another player targets you and picks **Pull the cracker**.
+3. Both tap **E** until it snaps.
 
-### Christmas tree
-The whole server decorates one tree together. Give money and items to light it up goal by goal, hang baubles for everyone to see, and get your name on the chalkboard.
+To share one at a table, press **G** while holding it. Scroll turns it and **E** puts it down. Two players then take an end each.
 
-All models, animations and sounds are included.
+<p align="center"><img src="docs/images/result.jpg" alt="The result card with the prizes and the joke on a slip of paper" width="320"></p>
+
+---
+
+## Advent calendar
+
+Every character gets their own calendar. Hold it up and open today's door on the model itself, with prizes behind every door and a bonus for opening all 24.
+
+<p align="center"><img src="docs/images/calendar.jpg" alt="A player holding the advent calendar, with the first door open" width="600"></p>
+
+**How to play**
+
+1. Use the calendar, or type `/advent` to get one.
+2. Click the glowing door.
+
+A new door unlocks every midnight. **Esc** puts it away.
+
+---
+
+## Christmas tree
+
+The whole server decorates one tree together. Players give money and items to reach shared goals that light it up: the lights, the tinsel, the presents and finally the star. Baubles hang where everyone can see them, and a chalkboard beside the tree shows the top givers.
+
+| The tree | The leaderboard |
+| :---: | :---: |
+| <img src="docs/images/tree.jpg" alt="The community tree at night, with lights and baubles" width="420"> | <img src="docs/images/board.jpg" alt="The chalkboard showing the goals and the top givers" width="300"> |
+
+**How to play**
+
+1. Target the tree and pick **Give to the Christmas tree**.
+2. Each goal reached lights up more of the tree for everyone.
+3. Target it again and pick **Collect tree rewards**.
+
+Use a **Tree bauble** near the tree to hang it. Baubles are won from crackers and the calendar.
+
+---
+
+## Admin panel
+
+Type `/christmas` to open it. Pick an activity on the left, then a tab. Changes save straight away, with no restart.
+
+| Crackers | Advent calendar | Christmas tree |
+| :---: | :---: | :---: |
+| ![The crackers page of the admin panel](docs/images/admin-crackers.png) | ![The advent calendar page of the admin panel](docs/images/admin-advent.png) | ![The Christmas tree page of the admin panel](docs/images/admin-tree.png) |
+| Crackers, loot pools, jokes and a live view of every pull | What's behind each door, loot pools and who has opened what | Placing the tree, goals, donations and rewards |
+
+To place the tree or its chalkboard, aim at the ground. Scroll turns it and **E** places it.
 
 ---
 
 ## Installation
 
-**You need:** OneSync, [ox_lib](https://github.com/overextended/ox_lib/releases), [oxmysql](https://github.com/overextended/oxmysql/releases) and [kq_link](https://github.com/Kuzkay/kq_link/releases). kq_link connects your framework, inventory and target.
+**Requirements:** OneSync, [ox_lib](https://github.com/overextended/ox_lib/releases), [oxmysql](https://github.com/overextended/oxmysql/releases) and [kq_link](https://github.com/Kuzkay/kq_link/releases). kq_link connects your framework, inventory and target.
 
-**1.** Put the folder in `resources` and name it `bakery_christmas`.
+**1. Add the resource.** Put the folder in `resources` and name it `bakery_christmas`.
 
-**2.** Add this to `server.cfg`, after your framework and inventory:
+**2. Update `server.cfg`.** Add this after your framework and inventory:
 
 ```cfg
 ensure ox_lib
@@ -36,79 +87,36 @@ ensure bakery_christmas
 add_ace group.admin bakery_christmas.admin allow
 ```
 
-**3.** Add the items for your inventory:
+**3. Add the items.**
 
-- **ox_inventory:** copy `install/ox_items.lua` into `ox_inventory/data/items.lua`
-- **QBCore:** copy `install/qb_items.lua` into `qb-core/shared/items.lua`
-- **ESX:** run `install/esx_items.sql` on your database
+| Inventory | What to do |
+| --- | --- |
+| ox_inventory | Copy `install/ox_items.lua` into `ox_inventory/data/items.lua` |
+| QBCore | Copy `install/qb_items.lua` into `qb-core/shared/items.lua` |
+| ESX | Run `install/esx_items.sql` on your database |
 
 Then copy `install/images` into your inventory's image folder.
 
-**4.** Restart the server. The database tables are made for you.
+**4. Restart the server.** The database tables are made for you.
 
 ---
 
-## How to play
-
-### Crackers
-
-1. Use a cracker to hold it out.
-2. Another player targets you and picks **Pull the cracker**.
-3. Both tap **E** until it snaps.
-
-Or press **G** to put it down on a table. Scroll turns it and **E** places it. Two players then take an end each.
-
-<img src="docs/images/result.jpg" alt="The result card with the prizes and the joke on a slip of paper" width="300">
-
-### Advent calendar
-
-1. Use the calendar, or type `/advent` to get one.
-2. Click the glowing door.
-
-A new door unlocks every midnight. **Esc** puts it away.
-
-### Christmas tree
-
-1. Target the tree and pick **Give to the Christmas tree**.
-2. When a goal is reached, more of the tree lights up for everyone.
-3. Target it again and pick **Collect tree rewards**.
-
-Use a **Tree bauble** near the tree to hang it. Baubles come from crackers and the calendar.
-
-### Commands
+## Commands
 
 | Command | What it does |
 | --- | --- |
 | `/advent` | Hold up your advent calendar |
 | `/crown` | Take off your paper crown |
 | `/crackerclaim` | Collect prizes that didn't fit in your inventory |
-| `/christmas` | Open the admin panel |
-
----
-
-## Admin panel
-
-Type `/christmas`. Pick an activity on the left, then a tab. Everything saves straight away, with no restart.
-
-![Crackers in the admin panel](docs/images/crackers.png)
-
-- **Crackers:** the crackers, their loot pools, the jokes, and a live view of every pull.
-- **Advent calendar:** what's behind each door, the loot pools, and who has opened what.
-- **Christmas tree:** place the tree and its chalkboard, then set the goals, what players can give, and the rewards.
-
-To place the tree or board, aim at the ground: scroll turns it, **E** places it.
-
-| Loot pools | Settings |
-| --- | --- |
-| ![Loot pools](docs/images/loot-pools.png) | ![Settings](docs/images/settings.png) |
+| `/christmas` | Open the admin panel (admins only) |
 
 ---
 
 ## Configuration
 
-Almost everything is in the admin panel. `config.lua` only holds what needs a restart, like command names, keys and draw distances, and each option has a comment.
+Almost everything is in the admin panel. `config.lua` only holds what needs a restart, like command names, keys and draw distances. Each option has a comment.
 
-**Testing on your own:** set `Config.Debug = true` and restart. Admins can then pull crackers against an NPC, change the calendar's date and add points to the tree. Turn it off on a live server, because the prizes are real.
+**Testing on your own:** set `Config.Debug = true` and restart. Admins can then pull crackers against an NPC, change the calendar's date and add points to the tree. Keep it off on a live server, because the prizes are real.
 
 ---
 
@@ -130,6 +138,8 @@ Almost everything is in the admin panel. `config.lua` only holds what needs a re
 - [Claude](https://claude.com/claude-code) (Anthropic): code, interface, props, animations and sounds
 
 The 3D props, textures, animations and sounds were generated with AI by Claude, which wrote the scripts that build them.
+
+---
 
 ## License
 
