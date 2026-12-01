@@ -2,6 +2,10 @@
 
 Christmas crackers for FiveM. Players hold one out or leave it on a table, and pull it with someone else. It ends with a bang, a paper crown, a terrible joke and maybe a prize.
 
+| Hold one out | Pull | Snap |
+| --- | --- | --- |
+| ![A player holding a cracker out to another](docs/images/offer.jpg) | ![Two players pulling a cracker, with the tug of war bar](docs/images/tug.jpg) | ![The torn cracker, confetti and the prizes added to the inventory](docs/images/snap.jpg) |
+
 ## Features
 
 - **Real props:** six cracker designs that tear into a big and a small half, six paper crowns, eight little toys and a box. All models are included.
@@ -54,6 +58,8 @@ Then copy the pictures from `install/images` into your inventory's image folder 
 2. Someone else targets you and picks **Pull the cracker**.
 3. Both of you tap to pull until it snaps.
 
+<img src="docs/images/result.jpg" alt="The result card with the prizes and the joke on a slip of paper" width="320">
+
 To share one at a table, put it down. The first player targets it, takes an end and waits. The second takes the other end.
 
 | Control | What it does |
@@ -69,6 +75,14 @@ To share one at a table, put it down. The first player targets it, takes an end 
 ## Admin panel
 
 `/crackers` opens it. You need the `bakery_christmascrackers.admin` ace, or your license in `Config.Admin.Licenses`.
+
+![Crackers in the admin panel](docs/images/crackers.png)
+
+| Loot pools | Jokes |
+| --- | --- |
+| ![Loot pools](docs/images/loot-pools.png) | ![Jokes](docs/images/jokes.png) |
+| **Settings** | **Live** |
+| ![Settings](docs/images/settings.png) | ![Live view](docs/images/live.png) |
 
 - **Live:** recent pulls and every placed cracker.
 - **Crackers:** each one is an item with a look and a loot pool. **Test** pulls one against an NPC without using it up.
