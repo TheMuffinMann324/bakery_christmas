@@ -27,6 +27,7 @@ Config.TreeDebugCommand = 'treedebug'       -- admins only
 --   /treedebug stage <n>               jumps the tree to goal n (0 = bare)
 --   /treedebug bauble                  a bauble
 --   /treedebug new                     a fresh tree: every point, bauble and reward claimed so far is left behind
+Config.SnowDebugCommand = 'snowdebug'       -- admins only: the snowball you're rolling is big enough straight away
 
 -- ============================================================
 -- Admins
@@ -44,8 +45,6 @@ Config.Admin = {
 -- ============================================================
 -- Commands and keys
 -- ============================================================
-Config.SnowDebugCommand = 'snowdebug'       -- admins only: the snowball you're rolling is big enough straight away
-
 Config.Commands = {
     snowman = 'snowman',            -- starts rolling a snowball
     advent = 'advent',              -- holds up your advent calendar, or hands you one if that's switched on ('' = no command)
@@ -117,11 +116,11 @@ Config.Text = {
     adventGiven = 'Here\'s your advent calendar. Use it to hold it up.', adventClaimed = 'You\'ve already had your free calendar this year.',
     adventBonus = '%s opened every door of their advent calendar!',
     jackpot = '%s just won %s from a Christmas cracker!', vehicle = 'Get out of the vehicle first.',
-    treeGive = 'Give to the Christmas tree', treeCollect = 'Collect tree rewards', treeHang = 'Hang a bauble',
+    treeGive = 'Give to the Christmas tree', treeCollect = 'Collect tree rewards',
     treeOff = 'The Christmas tree is switched off.', treeNone = 'There\'s no Christmas tree up yet.', treeFar = 'Get closer to the Christmas tree.',
     treeDone = 'The tree is finished! Thank you for helping.', treeFull = 'There\'s no room left on the tree.', treeHung = 'You hung a bauble on the tree.',
     treeCap = 'You\'ve given as much as you can today.', treeNoMoney = 'You can\'t afford that.', treeNoItem = 'You don\'t have enough of that.',
-    treeGave = 'Thank you! That\'s %d points for the tree.', treeNothing = 'Nothing for you to collect yet.', treeCollected = 'You collected %d tree reward(s).',
+    treeNothing = 'Nothing for you to collect yet.', treeCollected = 'You collected %d tree reward(s).',
     snowDress = 'Dress the snowman', snowLike = 'Admire the snowman', snowKnock = 'Knock it down', snowPutOn = 'Put your snowball on',
     snowOff = 'Snowmen are switched off.', snowMany = 'You have as many snowmen as you can look after.', snowFull = 'There are enough snowmen around already.',
     snowSmall = 'It isn\'t big enough yet. Keep rolling!', snowNear = 'Take it to the snowman it\'s for.', snowClose = 'Too close to another snowman.',

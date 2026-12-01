@@ -12,14 +12,7 @@ local function despawn(id)
     Placed.removeZones(id)
 end
 
--- Spawning and target options can wait, and either table can change meanwhile: never walk the live one.
-local function keys(t)
-    local out = {}
-    for k in pairs(t) do out[#out + 1] = k end
-    return out
-end
-
-local function centre(p) return vector3(p.x, p.y, p.z) end
+local keys, centre = Utils.keys, Utils.vec
 
 local function ends(p)
     local c, d = centre(p), Utils.along(p.h) * (Props.grip / 2)
@@ -151,11 +144,7 @@ end
 
 -- ---------- target options ----------
 
-local function free()
-    local ped = PlayerPedId()
-    return not busy and not SnowView.rolling and not SnowView.dressing and not SnowView.lifting and not AdventView.open and not Session.pull and not Session.grab and not Hold.placing and not Nui.admin
-        and not IsEntityDead(ped) and not IsPedInAnyVehicle(ped, true) and not Bridge.isBlocked()
-end
+local function free() return not busy and Session.free() end
 
 local function inReach(p, range)
     local me = GetEntityCoords(PlayerPedId())

@@ -4,6 +4,13 @@ Nui = { admin = false }
 -- What this client is up to. settings: what the server told it, held: the cracker in my hand, grab: the end I'm holding, pull: the pull I'm in.
 Session = { settings = { reach = 1.7, allowPlacing = true, pickup = 'owner' } }
 
+-- Nothing of ours is open or under way, and the player could start something.
+function Session.free()
+    local ped = PlayerPedId()
+    return not (TreeView.open or SnowView.rolling or SnowView.dressing or SnowView.lifting or AdventView.open or Session.pull or Session.grab or Hold.placing or Nui.admin)
+        and not IsEntityDead(ped) and not IsPedInAnyVehicle(ped, true) and not Bridge.isBlocked()
+end
+
 local RES = GetCurrentResourceName()
 
 function Nui.send(action, data)

@@ -42,6 +42,22 @@ function World.delete(e)
     end
 end
 
+function World.alive(e) return e ~= nil and DoesEntityExist(e) end
+
+-- What's between two points: where, the surface's normal and the entity. nil when there's nothing.
+function World.probe(a, b, ped)
+    local _, hit, at, normal, entity = GetShapeTestResult(StartExpensiveSynchronousShapeTestLosProbe(a.x, a.y, a.z, b.x, b.y, b.z, 1 | 2 | 16, ped, 7))
+    if hit == 1 then return at, normal, entity end
+end
+
+-- The same, along the way the camera looks, up to reach past the ped.
+function World.aim(ped, reach)
+    local c, r = GetGameplayCamCoord(), GetGameplayCamRot(2)
+    local p, y = math.rad(r.x), math.rad(r.z)
+    local f = vector3(-math.sin(y) * math.cos(p), math.cos(y) * math.cos(p), math.sin(p))
+    return World.probe(c, c + f * (reach + #(c - GetEntityCoords(ped))), ped)
+end
+
 function World.loadDict(dict)
     RequestAnimDict(dict)
     local stop = GetGameTimer() + 5000

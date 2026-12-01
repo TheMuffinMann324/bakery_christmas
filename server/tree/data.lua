@@ -1,18 +1,10 @@
 -- The community tree's settings, goals, what can be given and its loot pools.
-local str, int, bool, list, id = Data.h.str, Data.h.int, Data.h.bool, Data.h.list, Data.h.id
+local str, int, bool, id = Data.h.str, Data.h.int, Data.h.bool, Data.h.id
 
 -- What a goal (or the top bonus) gives: a list of set prizes, or draws from one of the tree's pools.
 local function reward(v)
     v = type(v) == 'table' and v or {}
-    local prizes = {}
-    for _, p in ipairs(list(v.prizes)) do
-        local c = #prizes < 8 and Data.h.prize(p)
-        if c then
-            c.amount = int(p.amount, 1, 10000000, 1)
-            prizes[#prizes + 1] = c
-        end
-    end
-    return { type = v.type == 'pool' and 'pool' or 'prizes', pool = str(v.pool, 32, ''), draws = int(v.draws, 1, 5, 1), prizes = prizes }
+    return { type = v.type == 'pool' and 'pool' or 'prizes', pool = str(v.pool, 32, ''), draws = int(v.draws, 1, 5, 1), prizes = Data.h.prizes(v.prizes) }
 end
 
 Data.register('treeSettings', function(v)
@@ -63,13 +55,4 @@ Data.register('treeDonations', function(v)
     return out
 end)
 
-Data.register('treePools', function(v)
-    if type(v) ~= 'table' then return nil end
-    local out, taken = {}, {}
-    for _, p in ipairs(v) do
-        if type(p) == 'table' and #out < 40 then
-            out[#out + 1] = { id = id(p.id, taken, 'pool'), label = str(p.label, 48, 'Pool'), rewards = Data.h.rewards(p.rewards) }
-        end
-    end
-    return out
-end)
+Data.registerPools('treePools')

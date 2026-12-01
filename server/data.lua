@@ -133,7 +133,43 @@ function Data.register(name, fn)
     SECTIONS[#SECTIONS + 1] = name
 end
 
-Data.h = { str = str, int = int, bool = bool, list = list, id = id, prize = prize, rewards = rewards }
+-- A loot pool of an activity that just draws from it. Every activity has its own list of them.
+function Data.registerPools(name)
+    Data.register(name, function(v)
+        if type(v) ~= 'table' then return nil end
+        local out, taken = {}, {}
+        for _, p in ipairs(v) do
+            if type(p) == 'table' and #out < 40 then
+                out[#out + 1] = { id = id(p.id, taken, 'pool'), label = str(p.label, 48, 'Pool'), rewards = rewards(p.rewards) }
+            end
+        end
+        return out
+    end)
+end
+
+-- Up to eight prizes of a set amount.
+local function prizes(v)
+    local out = {}
+    for _, p in ipairs(list(v)) do
+        local c = #out < 8 and prize(p)
+        if c then
+            c.amount = int(p.amount, 1, 10000000, 1)
+            out[#out + 1] = c
+        end
+    end
+    return out
+end
+
+-- Somewhere in the world, or nil.
+function Data.spot(v)
+    if type(v) ~= 'table' then return nil end
+    local x, y, z, h = Utils.finite(v.x), Utils.finite(v.y), Utils.finite(v.z), Utils.finite(v.h, 0.0)
+    return x and y and z and { x = Utils.round(x), y = Utils.round(y), z = Utils.round(z), h = Utils.round(h % 360.0, 2) } or nil
+end
+
+function Data.today() return os.date('%Y-%m-%d') end
+
+Data.h = { str = str, int = int, bool = bool, id = id, prizes = prizes }
 
 function Data.load()
     for _, k in ipairs(SECTIONS) do

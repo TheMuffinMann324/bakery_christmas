@@ -310,7 +310,7 @@ RegisterNetEvent(RES .. ':client:advent', function(view)
 
         -- glide over from wherever the player was looking
         local fromPos, fromRot, fromFov = GetGameplayCamCoord(), GetGameplayCamRot(2), GetGameplayCamFov()
-        local toPos, toRot = shot()
+        local _, toRot = shot()
         local yaw = (toRot.z - fromRot.z + 540.0) % 360.0 - 180.0
         s.cam = CreateCam('DEFAULT_SCRIPTED_CAMERA', true)
         SetCamNearClip(s.cam, 0.05)

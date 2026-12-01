@@ -11,9 +11,15 @@ local loaded = false
 local synced = {}                -- [src] = the bucket and character they were last sent the snowmen for
 
 local function count(t) local n = 0 for _ in pairs(t) do n = n + 1 end return n end
-local function at(m) return vector3(m.x, m.y, m.z) end
-
+local at = Utils.vec
 local function settings() return Data.snowSettings end
+
+-- A failed query must never undo what players already saw happen, or stop anything else.
+local function try(fn, ...)
+    local ok, err = pcall(fn, ...)
+    if not ok then print('^1[bakery_christmas] snowmen: ' .. tostring(err) .. '^7') end
+    return ok
+end
 
 -- ---------- what everyone sees ----------
 
@@ -53,14 +59,14 @@ end
 function Snow.load()
     for _, r in ipairs(DB.snowmen()) do
         local ok, m = pcall(json.decode, r.data)
-        local x, y, z = ok and type(m) == 'table' and Utils.finite(m.x), ok and type(m) == 'table' and Utils.finite(m.y), ok and type(m) == 'table' and Utils.finite(m.z)
-        if x and y and z and STAGES[m.stage] and type(m.owner) == 'string' then
+        local s = ok and Data.spot(m)
+        if s and STAGES[m.stage] and type(m.owner) == 'string' then
             local d, by = {}, {}
             for slot, p in pairs(type(m.d) == 'table' and m.d or {}) do
                 if type(p) == 'string' and SnowProps.known[slot .. '_' .. p] then d[slot] = p end
             end
             for _, o in ipairs(type(m.by) == 'table' and m.by or {}) do by[o] = true end
-            Snow.men[r.id] = { id = r.id, x = x, y = y, z = z, h = Utils.finite(m.h, 0.0), stage = m.stage, d = d, by = by, owner = m.owner,
+            Snow.men[r.id] = { id = r.id, x = s.x, y = s.y, z = s.z, h = s.h, stage = m.stage, d = d, by = by, owner = m.owner,
                 name = Utils.text(m.name, 48), bucket = Utils.finite(m.bucket, 0), at = Utils.finite(m.at, os.time()), likes = DB.snowLikes(r.id) }
         else
             DB.snowDelete(r.id)
@@ -176,18 +182,12 @@ CreateThread(function()
         local list = {}
         for src, r in pairs(Snow.rolls) do list[src] = r end
         for src, r in pairs(list) do
-            local ok, err = pcall(grow, src, r, dt)
-            if not ok then
-                print('^1[bakery_christmas] snowball: ' .. tostring(err) .. '^7')
-                Snow.drop(src)
-            end
+            if not try(grow, src, r, dt) then Snow.drop(src) end
         end
     end
 end)
 
 -- ---------- rewards ----------
-
-local function today() return os.date('%Y-%m-%d') end
 
 local function online(owner)
     for src, s in pairs(synced) do
@@ -202,7 +202,7 @@ local function reward(m)
     for owner in pairs(m.by) do
         local claimed = false
         for n = 1, settings().rewards do
-            if DB.snowClaim(owner, today(), n) then
+            if DB.snowClaim(owner, Data.today(), n) then
                 claimed = true
                 break
             end
@@ -224,12 +224,11 @@ end
 -- ---------- setting a ball down ----------
 
 local function spot(src, v)
-    local pos, x, y, z, h = Crackers.pos(src), Utils.finite(v.x), Utils.finite(v.y), Utils.finite(v.z), Utils.finite(v.h)
-    if not pos or not x or not y or not z or not h then return nil, T.failed end
-    local p = vector3(x, y, z)
-    if #(p - pos) > 3.5 then return nil, T.tooFar end
-    if nearest(src, p, 2.0, function() return true end) then return nil, T.snowClose end
-    return { x = Utils.round(x), y = Utils.round(y), z = Utils.round(z), h = Utils.round(h % 360.0, 1) }
+    local pos, s = Crackers.pos(src), Data.spot(v)
+    if not pos or not s then return nil, T.failed end
+    if #(at(s) - pos) > 3.5 then return nil, T.tooFar end
+    if nearest(src, at(s), 2.0, function() return true end) then return nil, T.snowClose end
+    return s
 end
 
 function H.snowPlace(src, v)
@@ -249,8 +248,7 @@ function H.snowPlace(src, v)
         Snow.men[m.id] = m
         Snow.rolls[src] = nil
         show(src, nil)
-        local ok, err = pcall(save, m)
-        if not ok then print('^1[bakery_christmas] could not save a snowman: ' .. tostring(err) .. '^7') end
+        try(save, m)
         Snow.broadcast(m)
         return { ok = true, stage = 1 }
     end
@@ -267,15 +265,11 @@ function H.snowPlace(src, v)
         if s.bucket == m.bucket then TriggerClientEvent('bakery_christmas:client:snowLift', id, m.id, stage, src) end
     end
     Snow.broadcast(m)
-    local ok, err = pcall(save, m)
-    if not ok then print('^1[bakery_christmas] could not save a snowman: ' .. tostring(err) .. '^7') end
+    try(save, m)
     if stage == #STAGES then
         -- AddEventHandler('bakery_christmas:snowman:built', function(player, id) end)
         TriggerEvent('bakery_christmas:snowman:built', src, m.id)
-        SetTimeout(SnowProps.liftMs, function()
-            local good, e = pcall(reward, m)
-            if not good then print('^1[bakery_christmas] snowman reward failed: ' .. tostring(e) .. '^7') end
-        end)
+        SetTimeout(SnowProps.liftMs, function() try(reward, m) end)
     end
     return { ok = true, stage = stage, id = m.id }
 end
@@ -356,8 +350,7 @@ function H.snowDress(src, v)
         if slot == 'arms' and not SnowProps.reaching[v.prop] then d.held = nil end
     end
     Snow.broadcast(m)
-    local ok, err = pcall(save, m)
-    if not ok then print('^1[bakery_christmas] could not save a snowman: ' .. tostring(err) .. '^7') end
+    try(save, m)
     return { ok = true, worn = d }
 end
 
@@ -396,10 +389,7 @@ end
 CreateThread(function()
     while true do
         Wait(60000)
-        if loaded then
-            local ok, err = pcall(melt)
-            if not ok then print('^1[bakery_christmas] melting failed: ' .. tostring(err) .. '^7') end
-        end
+        if loaded then try(melt) end
     end
 end)
 
@@ -428,15 +418,12 @@ A.snowClear = function()
     return { ok = true, value = A.snowLive() }
 end
 
--- Debug: the ball you're rolling is big enough straight away.
-function Snow.command(src)
-    local r = Snow.rolls[src]
-    if not r then return Bridge.notify(src, 'Roll a snowball first.', 'info') end
-    r.walked = settings().metres
-end
-
+-- The ball you're rolling is big enough straight away.
 if Config.Debug then
     RegisterCommand(Config.SnowDebugCommand, function(src)
-        if src > 0 and loaded and Bridge.isAdmin(src) then Snow.command(src) end
+        if src <= 0 or not loaded or not Bridge.isAdmin(src) then return end
+        local r = Snow.rolls[src]
+        if not r then return Bridge.notify(src, 'Roll a snowball first.', 'info') end
+        r.walked = settings().metres
     end, false)
 end

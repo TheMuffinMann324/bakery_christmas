@@ -1,6 +1,9 @@
 -- Database tables are created on start.
 DB = {}
 
+-- Runs an insert or delete. True only for the call that changed a row, so nothing can be claimed twice.
+local function changed(query, values) return (MySQL.update.await(query, values) or 0) > 0 end
+
 function DB.init()
     MySQL.query.await([[
         CREATE TABLE IF NOT EXISTS `crackers_data` (
@@ -89,12 +92,12 @@ function DB.snowLikes(id) return tonumber(MySQL.scalar.await('SELECT COUNT(*) FR
 
 -- True only for the call that added the row.
 function DB.snowLike(id, owner)
-    return (MySQL.update.await('INSERT IGNORE INTO christmas_snow_likes (id, owner) VALUES (?, ?)', { id, owner }) or 0) > 0
+    return changed('INSERT IGNORE INTO christmas_snow_likes (id, owner) VALUES (?, ?)', { id, owner })
 end
 
 -- True only for the call that took the day's nth reward.
 function DB.snowClaim(owner, day, n)
-    return (MySQL.update.await('INSERT IGNORE INTO christmas_snow_claims (owner, day, n) VALUES (?, ?, ?)', { owner, day, n }) or 0) > 0
+    return changed('INSERT IGNORE INTO christmas_snow_claims (owner, day, n) VALUES (?, ?, ?)', { owner, day, n })
 end
 
 -- ---------- community tree ----------
@@ -148,11 +151,7 @@ end
 
 -- True only for the call that wrote the row: a reward is collected once.
 function DB.treeClaim(owner, round, stage)
-    return (MySQL.update.await('INSERT IGNORE INTO christmas_tree_claims (owner, `round`, stage) VALUES (?, ?, ?)', { owner, round, stage }) or 0) > 0
-end
-
-function DB.treeUnclaim(owner, round, stage)
-    MySQL.query.await('DELETE FROM christmas_tree_claims WHERE owner = ? AND `round` = ? AND stage = ?', { owner, round, stage })
+    return changed('INSERT IGNORE INTO christmas_tree_claims (owner, `round`, stage) VALUES (?, ?, ?)', { owner, round, stage })
 end
 
 function DB.treeClaims(owner, round)
@@ -169,7 +168,7 @@ end
 
 -- True only for the call that took the slot.
 function DB.treeHang(round, slot, colour, owner, name)
-    return (MySQL.update.await('INSERT IGNORE INTO christmas_tree_baubles (`round`, slot, colour, owner, name) VALUES (?, ?, ?, ?, ?)', { round, slot, colour, owner, name }) or 0) > 0
+    return changed('INSERT IGNORE INTO christmas_tree_baubles (`round`, slot, colour, owner, name) VALUES (?, ?, ?, ?, ?)', { round, slot, colour, owner, name })
 end
 
 function DB.treeUnhang(round, slot)
@@ -187,7 +186,7 @@ end
 
 -- True only for the call that added the row.
 function DB.adventMark(owner, year, day)
-    return (MySQL.update.await('INSERT IGNORE INTO christmas_advent (owner, year, day) VALUES (?, ?, ?)', { owner, year, day }) or 0) > 0
+    return changed('INSERT IGNORE INTO christmas_advent (owner, year, day) VALUES (?, ?, ?)', { owner, year, day })
 end
 
 function DB.adventUnmark(owner, year, day)
@@ -257,5 +256,5 @@ end
 
 -- True only for the caller that really deleted the row, so a prize can't be collected twice.
 function DB.takeOwed(id)
-    return (MySQL.update.await('DELETE FROM crackers_owed WHERE id = ?', { id }) or 0) > 0
+    return changed('DELETE FROM crackers_owed WHERE id = ?', { id })
 end

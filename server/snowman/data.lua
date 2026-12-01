@@ -1,5 +1,5 @@
 -- The snowmen's settings, loot pools and what they can be dressed with.
-local str, int, bool, id = Data.h.str, Data.h.int, Data.h.bool, Data.h.id
+local str, int, bool = Data.h.str, Data.h.int, Data.h.bool
 
 Data.register('snowSettings', function(v)
     if type(v) ~= 'table' then return nil end
@@ -17,16 +17,7 @@ Data.register('snowSettings', function(v)
     }
 end)
 
-Data.register('snowPools', function(v)
-    if type(v) ~= 'table' then return nil end
-    local out, taken = {}, {}
-    for _, p in ipairs(v) do
-        if type(p) == 'table' and #out < 40 then
-            out[#out + 1] = { id = id(p.id, taken, 'pool'), label = str(p.label, 48, 'Pool'), rewards = Data.h.rewards(p.rewards) }
-        end
-    end
-    return out
-end)
+Data.registerPools('snowPools')
 
 -- Only what differs from "on and free": { { id = 'hat_top', off = bool, item = '' } }
 Data.register('snowProps', function(v)

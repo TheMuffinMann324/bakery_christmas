@@ -43,6 +43,15 @@ end
 function Utils.flat(v) return vector3(v.x, v.y, 0.0) end
 function Utils.flatDist(a, b) return #(Utils.flat(a) - Utils.flat(b)) end
 
+function Utils.vec(v) return vector3(v.x, v.y, v.z) end
+
+-- A list of t's keys, for walking a table that something which waits may change meanwhile.
+function Utils.keys(t)
+    local out = {}
+    for k in pairs(t) do out[#out + 1] = k end
+    return out
+end
+
 function Utils.ease(t) return t * t * (3 - 2 * t) end
 
 function Utils.copy(t)

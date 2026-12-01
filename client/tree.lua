@@ -16,8 +16,7 @@ local function spotOf(v)
 end
 
 local function same(a, b) return a ~= nil and b ~= nil and a.x == b.x and a.y == b.y and a.z == b.z and a.h == b.h end
-local function vec(a) return vector3(a.x, a.y, a.z) end
-local function alive(e) return e ~= nil and DoesEntityExist(e) end
+local vec, keys, alive = Utils.vec, Utils.keys, World.alive
 
 -- solid: something you bump into (the tree, its presents and the board); the rest is just looks
 local function put(model, at, solid)
@@ -29,12 +28,6 @@ end
 -- ---------- the tree ----------
 
 local tree = { parts = {}, baubles = {}, zones = {} }
-
-local function keys(t)
-    local out = {}
-    for k in pairs(t) do out[#out + 1] = k end
-    return out
-end
 
 local function clearZones()
     for _, z in ipairs(tree.zones) do Bridge.removeZone(z) end
@@ -50,12 +43,6 @@ local function clearTree()
 end
 
 -- ---------- giving ----------
-
-local function free()
-    local ped = PlayerPedId()
-    return not TreeView.open and not SnowView.rolling and not SnowView.dressing and not SnowView.lifting and not Nui.admin and not AdventView.open and not Session.pull and not Session.grab and not Hold.placing
-        and not IsEntityDead(ped) and not IsPedInAnyVehicle(ped, true) and not Bridge.isBlocked()
-end
 
 local function close()
     if not TreeView.open then return end
@@ -104,7 +91,7 @@ local function addZones(at)
     local base = { coords = vector3(at.x, at.y, at.z + 1.3), heading = at.h, size = vector3(6.0, 6.0, 3.0), distance = 4.0 }
     local function zone(label, icon, can, fn)
         local z = Bridge.addZone({ coords = base.coords, heading = base.heading, size = base.size, distance = base.distance, label = label, icon = icon,
-            canInteract = function() return type(state) == 'table' and state.on and free() and can() end,
+            canInteract = function() return type(state) == 'table' and state.on and Session.free() and can() end,
             onSelect = fn })
         if z then tree.zones[#tree.zones + 1] = z end
     end
@@ -263,28 +250,16 @@ local PLACE = {
     board = { model = TreeProps.board, reach = 12.0, ground = 0.5, tilt = 0.93, height = 1.9, wall = 0.55, label = 'board' },
 }
 
-local function probe(a, b, ped)
-    local _, hit, at, normal, entity = GetShapeTestResult(StartExpensiveSynchronousShapeTestLosProbe(a.x, a.y, a.z, b.x, b.y, b.z, 1 | 2 | 16, ped, 7))
-    if hit == 1 then return at, normal, entity end
-end
-
-local function aim(ped, reach)
-    local c, r = GetGameplayCamCoord(), GetGameplayCamRot(2)
-    local p, y = rad(r.x), rad(r.z)
-    local f = vector3(-sin(y) * cos(p), cos(y) * cos(p), sin(p))
-    return probe(c, c + f * (reach + #(c - GetEntityCoords(ped)) + 5.0), ped)
-end
-
 -- Level ground all round it, nothing in the way and open sky above. nil when it fits, else why not.
 local function room(p, at, ped)
     for i = 0, 7 do
         local a = rad(i * 45.0)
         local q = at + vector3(cos(a), sin(a), 0.0) * p.ground
-        local under = probe(q + up * 0.6, q - up * 0.6, ped)
+        local under = World.probe(q + up * 0.6, q - up * 0.6, ped)
         if not under or math.abs(under.z - at.z) > 0.35 then return "The ground isn't level there" end
-        if probe(at + up * 1.0, at + up * 1.0 + vector3(cos(a), sin(a), 0.0) * p.wall, ped) then return "Something's in the way" end
+        if World.probe(at + up * 1.0, at + up * 1.0 + vector3(cos(a), sin(a), 0.0) * p.wall, ped) then return "Something's in the way" end
     end
-    if probe(at + up * 0.3, at + up * p.height, ped) then return 'Not enough room above' end
+    if World.probe(at + up * 0.3, at + up * p.height, ped) then return 'Not enough room above' end
 end
 
 -- The thing being moved goes while the admin aims, so it's not in its own way. The update loop leaves it alone
@@ -313,7 +288,7 @@ local function pick(what)
         World.block(14, 15, 16, 17, 81, 82, 200, K.use.id, K.cancel.id)
         if IsDisabledControlJustPressed(0, 14) or IsDisabledControlJustPressed(0, 16) then turn = turn - 7.5 end
         if IsDisabledControlJustPressed(0, 15) or IsDisabledControlJustPressed(0, 17) then turn = turn + 7.5 end
-        local at, normal, entity = aim(ped, p.reach)
+        local at, normal, entity = World.aim(ped, p.reach + 5.0)
         -- the board's screen faces -Y: the camera's heading turns it to face you
         local h = (GetGameplayCamRot(2).z + turn) % 360.0
         local why

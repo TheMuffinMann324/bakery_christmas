@@ -10,7 +10,7 @@ local TOP = 100                 -- claims row of the top givers' bonus
 local loaded = false
 local hanging = {}
 
-local function today() return os.date('%Y-%m-%d') end
+local today, spot = Data.today, Data.spot
 
 -- ---------- what everyone sees ----------
 
@@ -49,13 +49,6 @@ CreateThread(function()
 end)
 
 -- ---------- loading ----------
-
-local function spot(v)
-    if type(v) ~= 'table' then return nil end
-    local x, y, z, h = Utils.finite(v.x), Utils.finite(v.y), Utils.finite(v.z), Utils.finite(v.h, 0.0)
-    if not (x and y and z) then return nil end
-    return { x = Utils.round(x, 3), y = Utils.round(y, 3), z = Utils.round(z, 3), h = Utils.round(h % 360.0, 2) }
-end
 
 function Tree.load()
     local t = DB.treeLatest()

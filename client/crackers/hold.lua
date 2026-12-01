@@ -3,7 +3,6 @@ Hold = {}
 
 local RES = GetCurrentResourceName()
 local K = Config.Keys
-local sin, cos, rad = math.sin, math.cos, math.rad
 
 local function canHold(ped)
     return not IsEntityDead(ped) and not IsPedInAnyVehicle(ped, true) and not IsPedRagdoll(ped) and not IsPedSwimming(ped) and not Bridge.isBlocked()
@@ -11,29 +10,15 @@ end
 
 -- ---------- placing ----------
 
--- What's between two points: where, the surface's normal and the entity. nil when there's nothing.
-local function probe(a, b, ped)
-    local _, hit, at, normal, entity = GetShapeTestResult(StartExpensiveSynchronousShapeTestLosProbe(a.x, a.y, a.z, b.x, b.y, b.z, 1 | 2 | 16, ped, 7))
-    if hit == 1 then return at, normal, entity end
-end
-
-local function aim(ped)
-    local c, r = GetGameplayCamCoord(), GetGameplayCamRot(2)
-    local p, y = rad(r.x), rad(r.z)
-    local f = vector3(-sin(y) * cos(p), cos(y) * cos(p), sin(p))
-    local reach = #(c - GetEntityCoords(ped)) + 2.6
-    return probe(c, c + f * reach, ped)
-end
-
 -- Room and something flat under the whole cracker, and nothing it would stick into.
 local function fits(at, h, ped)
     local dir, up = Utils.along(h), vector3(0.0, 0.0, 1.0)
     for _, d in ipairs({ -0.17, 0.17 }) do
         local p = at + dir * d
-        local under = probe(p + up * 0.12, p - up * 0.08, ped)
+        local under = World.probe(p + up * 0.12, p - up * 0.08, ped)
         if not under or math.abs(under.z - at.z) > 0.03 then return false end
     end
-    return not probe(at - dir * 0.2 + up * 0.05, at + dir * 0.2 + up * 0.05, ped)
+    return not World.probe(at - dir * 0.2 + up * 0.05, at + dir * 0.2 + up * 0.05, ped)
 end
 
 local function place(design)
@@ -47,7 +32,7 @@ local function place(design)
         World.block(14, 15, 16, 17, 81, 82, K.use.id, K.cancel.id, K.place.id)
         if IsDisabledControlJustPressed(0, 14) then turn = turn - 7.5 end
         if IsDisabledControlJustPressed(0, 15) then turn = turn + 7.5 end
-        local at, normal, entity = aim(ped)
+        local at, normal, entity = World.aim(ped, 2.6)
         local why
         -- it starts lying across, so one end points at each side of the table from where you stand
         local h = (GetGameplayCamRot(2).z + 90.0 + turn) % 360.0

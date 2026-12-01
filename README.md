@@ -77,9 +77,33 @@ Everyone who placed a ball gets a reward, up to a daily limit. Other players can
 
 ---
 
+## Snowmen
+
+Roll a snowball and watch it grow as you walk. Three balls make a snowman, and friends can roll the other pieces. Then dress it up: there are 276 things to choose from, and 73 of them light up.
+
+<p align="center"><a href="https://youtu.be/M1ibK3F0cWk"><img src="docs/images/video-snowmen.jpg" alt="Video: building and dressing a snowman" width="480"></a><br><a href="https://youtu.be/M1ibK3F0cWk">Watch the video</a></p>
+
+![Seven snowmen, each dressed differently](docs/images/snowmen.jpg)
+
+*Rendered from the included models.*
+
+<p align="center"><img src="docs/images/wardrobe.jpg" alt="The wardrobe, with hats to choose from and a filter for the ones that light up" width="300"></p>
+
+**How to play**
+
+1. Type `/snowman` and walk to roll the snowball bigger.
+2. Press **E** to set down the bottom. Roll a body and a head the same way, and press **E** beside it to lift them on.
+3. Target the finished snowman and pick **Dress the snowman**. Hover to try something on, click to keep it.
+
+Everyone who placed a ball gets a reward, up to a daily limit. Other players can admire it, and it melts after a day. **X** leaves a snowball behind.
+
+---
+
 ## Admin panel
 
 Type `/christmas` to open it. Pick an activity on the left, then a tab. Changes save straight away, with no restart.
+
+<p align="center"><a href="https://youtu.be/g8xkTNhKPEY"><img src="docs/images/video-admin.jpg" alt="Video: a look through the admin panel" width="480"></a><br><a href="https://youtu.be/g8xkTNhKPEY">Watch the video</a></p>
 
 | Crackers | Advent calendar | Christmas tree | Snowmen |
 | :---: | :---: | :---: | :---: |

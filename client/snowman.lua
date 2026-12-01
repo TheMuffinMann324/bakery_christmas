@@ -9,21 +9,7 @@ local up = vector3(0.0, 0.0, 1.0)
 local men, built, rules = {}, {}, { on = false }
 local lifts = {}                -- [snowman id] = { stage, ends }: a ball that's still in somebody's hands
 
-local function alive(e) return e ~= nil and DoesEntityExist(e) end
-local function vec(m) return vector3(m.x, m.y, m.z) end
-
--- Never walk a live table while something that waits can change it.
-local function keys(t)
-    local out = {}
-    for k in pairs(t) do out[#out + 1] = k end
-    return out
-end
-
-local function free()
-    local ped = PlayerPedId()
-    return not SnowView.rolling and not SnowView.dressing and not SnowView.lifting and not TreeView.open and not Nui.admin and not AdventView.open
-        and not Session.pull and not Session.grab and not Hold.placing and not IsEntityDead(ped) and not IsPedInAnyVehicle(ped, true) and not Bridge.isBlocked()
-end
+local vec, keys, alive = Utils.vec, Utils.keys, World.alive
 
 -- ---------- clips ----------
 
@@ -85,7 +71,7 @@ end
 
 -- Puts the ball ahead of the ped, turned by however far it has rolled since the last frame.
 local function rollBall(id, ped, k)
-    local b = balls[id] or { q = { x = 0.0, y = 0.0, z = 0.0, w = 1.0 }, size = k + 0.0 }
+    local b = balls[id] or { q = { x = 0.0, y = 0.0, z = 0.0, w = 1.0 } }
     local r, at = P.radius(k), GetEntityCoords(ped)
     local a = rad(GetEntityHeading(ped))
     local d = P.ahead(k)
@@ -131,7 +117,7 @@ CreateThread(function()
             end
         end
         for _, id in ipairs(keys(balls)) do
-            if not seen[id] and not balls[id].held then dropBall(id) end
+            if not seen[id] then dropBall(id) end
         end
         Wait(any and 0 or 300)
     end
@@ -139,14 +125,17 @@ end)
 
 -- ---------- snowmen ----------
 
-local function drop(id)
-    local b = built[id]
-    if not b then return end
-    built[id] = nil
+local function wipe(b)
     World.delete(b.foot)
     for _, e in pairs(b.balls) do World.delete(e) end
     for _, p in pairs(b.props) do World.delete(p.e) end
     for _, z in ipairs(b.zones) do Bridge.removeZone(z) end
+end
+
+local function drop(id)
+    local b = built[id]
+    built[id] = nil
+    if b then wipe(b) end
 end
 
 local function put(model, m, z, solid)
@@ -166,7 +155,7 @@ local function zones(id, b)
     local m = men[id]
     local function add(label, icon, can, fn)
         local z = Bridge.addZone({ coords = vector3(m.x, m.y, m.z + 1.0), heading = m.h, size = vector3(1.3, 1.3, 2.2), distance = 3.0, label = label, icon = icon,
-            canInteract = function() return men[id] ~= nil and rules.on and free() and can(men[id]) end, onSelect = fn })
+            canInteract = function() return men[id] ~= nil and rules.on and Session.free() and can(men[id]) end, onSelect = fn })
         if z then b.zones[#b.zones + 1] = z end
     end
     add(T.snowDress, 'fas fa-hat-wizard', function(x) return x.s == #P.stages and x.may end, function() openWardrobe(id) end)
@@ -224,13 +213,7 @@ local function build(id)
         end
     end
     -- loading models waits: it may have been removed meanwhile
-    if built[id] ~= b then
-        World.delete(b.foot)
-        for _, e in pairs(b.balls) do World.delete(e) end
-        for _, p in pairs(b.props) do World.delete(p.e) end
-    elseif not men[id] then
-        drop(id)
-    end
+    if built[id] ~= b then wipe(b) elseif not men[id] then drop(id) end
 end
 
 -- ---------- light ----------
@@ -327,8 +310,10 @@ RegisterNetEvent(RES .. ':client:snow', function(m)
     if type(m) == 'table' then
         local old = men[m.id]
         men[m.id] = m
-        if not old then Effects.confetti(vec(m) + up * 0.5, 'snow', 40) end
-        if not old then Effects.sound('place', vec(m), 0.9) end
+        if not old then
+            Effects.confetti(vec(m) + up * 0.5, 'snow', 40)
+            Effects.sound('place', vec(m), 0.9)
+        end
     elseif men[m] then
         Effects.confetti(vec(men[m]) + up * 1.0, 'snow', 110)
         Effects.sound('rustle', vec(men[m]), 1.0)
@@ -449,7 +434,7 @@ end
 
 local function roll(ped, start)
     local id, stage, need = GetPlayerServerId(PlayerId()), start.stage, start.need
-    local clip, waiting, started, speed, lastK = nil, false, GetGameTimer(), nil, 0
+    local clip, waiting, started, played, lastK = nil, false, GetGameTimer(), 0, 0
     while SnowView.rolling do
         World.block(21, 22, 23, 36, 44, 75, K.use.id, K.cancel.id)
         SetPedMaxMoveBlendRatio(ped, 1.0)
@@ -460,11 +445,10 @@ local function roll(ped, start)
         lastK = k
         local want = 'push_' .. math.floor(Utils.clamp((k + 5) / 10, 0, 3))
         crouch(ped, k < P.crouchBelow)
-        if clip ~= want or not IsEntityPlayingAnim(ped, P.dict, want, 3) then
-            if clip ~= want or GetGameTimer() - (speed and speed.at or 0) > 500 then
-                play(ped, want, 49, 2.5)
-                clip, speed = want, { at = GetGameTimer() }
-            end
+        -- it can take a moment to start, so not again every frame
+        if clip ~= want or GetGameTimer() - played > 500 and not IsEntityPlayingAnim(ped, P.dict, want, 3) then
+            play(ped, want, 49, 2.5)
+            clip, played = want, GetGameTimer()
         end
         -- the hands only walk over the ball while it's moving
         local v = GetEntitySpeed(ped)
@@ -478,7 +462,7 @@ local function roll(ped, start)
         end
         local ready = stage == 1 and full or near ~= nil
         local title = ready and (stage == 1 and 'Big enough!' or 'Ready to lift')
-            or full and ('Roll it back to the snowman')
+            or full and 'Roll it back to the snowman'
             or ('Roll it around: %s is %d%% there'):format(names[stage], math.floor(k / need * 100))
         Nui.bar(title, ready and { { K.use.label, stage == 1 and 'Set it down' or T.snowPutOn }, { K.cancel.label, 'Leave it' } } or { { K.cancel.label, 'Leave it' } }, ready and 'ok' or 'warn')
         if ready and not waiting and IsDisabledControlJustPressed(0, K.use.id) then
@@ -514,7 +498,7 @@ local starting = false
 
 local function begin()
     local ped = PlayerPedId()
-    if starting or not free() then return end
+    if starting or not Session.free() then return end
     if not rules.on then return Bridge.notify(T.snowOff, 'error') end
     if not snowy() then return Bridge.notify(T.snowWeather, 'error') end
     if GetInteriorFromEntity(ped) ~= 0 or IsPedSwimming(ped) then return Bridge.notify(T.snowInside, 'error') end
@@ -578,7 +562,7 @@ end
 openWardrobe = function(id)
     local res = Nui.act('snowWardrobe', { id = id })
     local m = men[id]
-    if not res or not m or not free() then return end
+    if not res or not m or not Session.free() then return end
     SnowView.dressing = true
     Nui.images()
     orbit = 0.0
