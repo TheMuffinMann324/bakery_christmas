@@ -28,10 +28,13 @@ local function finish(p)
     World.delete(p.prop)
     World.delete(p.halfA)
     World.delete(p.halfB)
-    World.hide[p.a], World.hide[p.b] = nil, nil
+    for _, id in ipairs({ p.a, p.b }) do
+        if not p.freed or id ~= GetPlayerServerId(PlayerId()) then World.hide[id] = nil end
+    end
     if p.at then Placed.hide(p.at.id, false) end
     if p.bot then Debug.finished() end
-    if p.me then
+    -- once let go they may be doing something else already: leave them alone
+    if p.me and not p.freed then
         local ped = PlayerPedId()
         for _, clip in ipairs({ 'tug_a', 'tug_b', 'tug_a_far', 'tug_b_far' }) do World.stop(ped, clip) end
         if Session.pull == p then Session.pull = nil end
@@ -250,48 +253,56 @@ local function bang(p)
         Nui.bar()
         ShakeGameplayCam('SMALL_EXPLOSION_SHAKE', 0.06)
         SetPadShake(0, 160, 220)
-        World.play(PlayerPedId(), myWin and 'win' or 'lose', false, 12.0)
         Effects.sound(myWin and 'win' or 'joke', pos, myWin and 0.5 or 0.0)
         SetTimeout(850, function()
             Nui.send('result', { won = myWin, other = p.me == 'a' and s.names.b or s.names.a, winner = s.aWins and s.names.a or s.names.b,
                 prizes = s.prizes, joke = s.joke, crown = s.crowns[myWin and 'winner' or 'loser'], jackpot = s.jackpot, design = p.d, test = s.test })
         end)
     end
-    if p.bot then World.play(p.bot, (p.botRole == 'a') == s.aWins and 'win' or 'lose', false, 12.0) end
 
-    local stop = GetGameTimer() + 2700
-    while GetGameTimer() < stop and not p.over do
-        if p.me then
-            disableControls()
-        end
-        Wait(0)
+    -- Each player reacts on their own and is let go as soon as they're done: the loser doesn't wait for the winner.
+    local busy = 0
+    local function react(role)
+        local won = (role == 'a') == s.aWins
+        local mine, bot = p.me == role, p.bot and p.botRole == role
+        local ped = mine and PlayerPedId() or bot and p.bot or nil
+        local clip = won and 'win' or 'lose'
+        busy = busy + 1
+        CreateThread(function()
+            local ok, err = pcall(function()
+                if ped then World.play(ped, clip, false, 12.0) end
+                local stop = GetGameTimer() + (won and Props.winMs or Props.loseMs)
+                while GetGameTimer() < stop and not p.over do
+                    if mine then disableControls() end
+                    Wait(0)
+                end
+                local key = role == 'a' and 'halfA' or 'halfB'
+                World.delete(p[key])
+                p[key] = nil
+                if p.over or not ped then return end
+                World.stop(ped, clip)
+                -- free to move and to pull another one, even if the other player is still celebrating
+                if mine then
+                    p.freed = true
+                    World.hide[GetPlayerServerId(PlayerId())] = nil
+                    if Session.pull == p then Session.pull = nil end
+                end
+                local crown = s.crowns[won and 'winner' or 'loser']
+                if not crown then return end
+                World.play(ped, 'crown', false, 5.0)
+                if mine then Effects.sound('crown', GetEntityCoords(ped), 0.7) end
+                Wait(850)
+                if s.test and (bot or not s.test.pay) then testCrown(ped, crown) end
+                Wait(1300)
+                World.stop(ped, 'crown')
+            end)
+            if not ok then print('^1[bakery_christmascrackers] reaction failed: ' .. tostring(err) .. '^7') end
+            busy = busy - 1
+        end)
     end
-    World.delete(p.halfA)
-    World.delete(p.halfB)
-    p.halfA, p.halfB = nil, nil
-    if p.over then return end
-
-    if p.me then
-        local ped = PlayerPedId()
-        World.stop(ped, 'win')
-        World.stop(ped, 'lose')
-        local crown = s.crowns[myWin and 'winner' or 'loser']
-        local other = s.crowns[myWin and 'loser' or 'winner']
-        if crown then
-            World.play(ped, 'crown', false, 5.0)
-            Effects.sound('crown', GetEntityCoords(ped), 0.7)
-        end
-        if p.bot and other then World.play(p.bot, 'crown', false, 5.0) end
-        if crown or (p.bot and other) then
-            Wait(850)
-            if s.test then
-                if not s.test.pay then testCrown(ped, crown) end
-                if p.bot then testCrown(p.bot, other) end
-            end
-            Wait(1300)
-            World.stop(ped, 'crown')
-        end
-    end
+    react('a')
+    react('b')
+    while busy > 0 and not p.over do Wait(50) end
     finish(p)
 end
 

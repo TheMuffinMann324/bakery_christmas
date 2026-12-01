@@ -5,7 +5,7 @@ lua54 'yes'
 name 'bakery_christmascrackers'
 author 'Bakery'
 description 'Christmas crackers - place them, hold one out, and pull them with another player'
-version '1.0.0'
+version '1.0.1'
 
 ui_page 'web/dist/index.html'
 

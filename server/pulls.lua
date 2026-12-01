@@ -147,7 +147,8 @@ local function snap(pull)
     Rewards.pay(res, winner, loser)
     for who, src in pairs({ winner = winner, loser = loser }) do
         if res.crowns[who] and src > 0 then
-            SetTimeout(3600, function()         -- when the 'put it on' clip has the crown on the head
+            -- when the 'put it on' clip, which follows their reaction, has the crown on the head
+            SetTimeout((who == 'winner' and Props.winMs or Props.loseMs) + 900, function()
                 if GetPlayerName(src) then Crackers.setCrown(src, res.crowns[who]) end
             end)
             if Data.settings.crownItem ~= '' then Rewards.give(src, 'item', Data.settings.crownItem, 1, Rewards.crownMeta(res.crowns[who])) end

@@ -104,13 +104,13 @@ end
 
 -- The grip point of a ped's right hand.
 function World.grip(ped, along)
-    local o = Props.handOffset
-    return GetPedBoneCoords(ped, Props.hand, o.x + (along or 0.0), o.y, o.z)
+    local o, a, d = Props.handOffset, math.rad(Props.handAngle), along or 0.0
+    return GetPedBoneCoords(ped, Props.hand, o.x + math.cos(a) * d, o.y + math.sin(a) * d, o.z)
 end
 
 function World.toHand(e, ped)
     local o = Props.handOffset
-    AttachEntityToEntity(e, ped, GetPedBoneIndex(ped, Props.hand), o.x, o.y, o.z, 0.0, 0.0, 0.0, false, false, false, false, 2, true)
+    AttachEntityToEntity(e, ped, GetPedBoneIndex(ped, Props.hand), o.x, o.y, o.z, 0.0, 0.0, Props.handAngle, false, false, false, false, 2, true)
 end
 
 function World.toHead(e, ped)

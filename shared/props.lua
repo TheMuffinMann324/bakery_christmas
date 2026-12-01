@@ -7,8 +7,10 @@ Props = {
     grip = 0.34,                            -- a cracker's origin is one grip, the other is this far along +X
     rest = 0.044,                           -- height of the centre line above what it lies on
     hand = 28422,                           -- PH_R_Hand
-    handOffset = vector3(0.02, 0.0, -0.02), -- origin of a held cracker in hand space (it points along the fingers)
-    stand = 1.18,                           -- distance between two players pulling
+    handOffset = vector3(0.0130, -0.0258, -0.0336),   -- origin of a held cracker in hand space
+    handAngle = 56.0,                       -- it crosses the palm: turned this far from the fingers towards the thumb
+    stand = 1.06,                           -- distance between two players pulling
+    winMs = 2700, loseMs = 2250,            -- how long the winner and the loser react before they're let go
     tugMs = 2400,                           -- length of the tug loop
 }
 
