@@ -19,8 +19,8 @@ local function live()
 end
 
 H.getData = function(src)
-    return { debugAllowed = Config.Debug == true, debug = Debug.view(src), settings = Data.settings, crackers = Data.crackers, pools = Data.pools, jokes = Data.jokes,
-        adventSettings = Data.adventSettings, adventDoors = Data.adventDoors, adventPools = Data.adventPools, live = live(), advent = Advent.admin.adventLive(src),
+    return { settings = Data.settings, crackers = Data.crackers, pools = Data.pools, jokes = Data.jokes,
+        adventSettings = Data.adventSettings, adventDoors = Data.adventDoors, adventPools = Data.adventPools, live = live(), advent = Advent.admin.adventLive(),
         treeSettings = Data.treeSettings, treeGoals = Data.treeGoals, treeDonations = Data.treeDonations, treePools = Data.treePools, tree = Tree.admin.treeLive(),
         snowSettings = Data.snowSettings, snowPools = Data.snowPools, snowProps = Data.snowProps, snow = Snow.admin.snowLive() }
 end
@@ -92,14 +92,14 @@ H.reset = function(_, p)
     return changed(p.section, Data.reset(p.section))
 end
 
--- A full pull against the test NPC, straight away. Nothing is used up, and it only pays out with Config.Debug on.
+-- A full pull against an NPC, straight away. Nothing is used up and nothing is paid.
 H.test = function(src, p)
     local c = type(p) == 'table' and Utils.find(Data.crackers, p.id)
     if not c then return fail('Save that cracker first.') end
     local why = Crackers.busy(src)
     if why then return fail(why) end
     Crackers.release(src)
-    return Pulls.start(src, 0, Utils.copy(c), nil, Debug.options(src)) and { ok = true } or fail()
+    return Pulls.start(src, 0, Utils.copy(c), nil, true) and { ok = true } or fail()
 end
 
 H.give = function(src, p)

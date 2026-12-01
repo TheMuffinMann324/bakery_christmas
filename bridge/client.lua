@@ -72,7 +72,7 @@ function Bridge.addZone(zone)
         return id
     end
     zones[id] = nil
-    Utils.debug('kq_link could not add a target zone', handle)
+    Utils.warn('kq_link could not add a target zone: ' .. tostring(handle))
 end
 
 function Bridge.removeZone(id)

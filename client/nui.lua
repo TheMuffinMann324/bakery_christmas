@@ -40,7 +40,7 @@ end
 function Nui.call(name, payload)
     local ok, res = pcall(lib.callback.await, ('%s:%s'):format(RES, name), false, payload)
     if ok and type(res) == 'table' then return res end
-    Utils.debug(name, res)
+    Utils.warn(('%s: %s'):format(name, tostring(res)))
     return { ok = false, error = Config.Text.failed }
 end
 

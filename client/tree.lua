@@ -112,24 +112,36 @@ end
 
 -- The page renders the leaderboard; its texture replaces the board's screen. Made once, the first time it's needed.
 local function makeDui()
-    dui.h = CreateDui(('nui://%s/web/dist/board.html'):format(RES), 1024, 1024)
+    local page = ('nui://%s/web/dist/board.html'):format(RES)
+    dui.on, dui.last = true, nil
+    if dui.h then return SetDuiUrl(dui.h, page) end
+    dui.h = CreateDui(page, 1024, 1024)
     local txd = CreateRuntimeTxd('bct_board_dui')
     CreateRuntimeTextureFromDuiHandle(txd, 'screen', GetDuiHandle(dui.h))
     AddReplaceTexture(TreeProps.boardTxd, TreeProps.boardTexture, 'bct_board_dui', 'screen')
 end
 
+-- Blanks the page. It isn't destroyed: a texture made again under the same name doesn't show up.
+local function closeDui()
+    if not dui.on then return end
+    dui.on = false
+    SetDuiUrl(dui.h, 'about:blank')
+end
+
 local function updateBoard(s, me)
     local at = type(s) == 'table' and s.on and spotOf(s.board) or nil
     local d = at and #(me - vec(at)) or math.huge
-    if board.at and (not same(board.at, at) or d > 140.0) then
+    if board.at and (not same(board.at, at) or d > C.boardDistance + 10.0) then
         World.delete(board.e)
         board = {}
     end
-    if not at or d > 120.0 then return end
+    -- the page behind it only runs while somebody could read it
+    if d > C.screenDistance + 10.0 then closeDui() end
+    if not at or d > C.boardDistance then return end
     board.at = at
     if not alive(board.e) then board.e = put(TreeProps.board, at, true) end
-    if d > C.boardDistance then return end
-    if not dui.h then makeDui() end
+    if d > C.screenDistance then return end
+    if not dui.on then makeDui() end
     -- again every few seconds too: the page may still have been loading
     if dui.last ~= s or GetGameTimer() - (dui.sent or 0) > 3000 then
         dui.last, dui.sent = s, GetGameTimer()

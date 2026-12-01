@@ -5,14 +5,14 @@ import { isNui, nui } from '@/lib/nui'
 import { Button } from '@/components/ui/button'
 import { Logo, Toaster } from '@/components/common'
 import { AdminProvider } from './store'
-import { AdventDebug, AdventDoors, AdventLive, AdventPools, AdventSettingsTab } from './Advent'
+import { AdventDoors, AdventLive, AdventPools, AdventSettingsTab } from './Advent'
 import Pools from './Pools'
-import { TreeDebug, TreeDonations, TreeGivers, TreeGoals, TreeLive, TreePools, TreeSettingsTab } from './Tree'
+import { TreeDonations, TreeGivers, TreeGoals, TreeLive, TreePools, TreeSettingsTab } from './Tree'
 import { SnowLive, SnowPools, SnowSettingsTab, SnowWardrobe } from './Snow'
-import { Crackers, DebugSection, Jokes, Live, SettingsSection } from './Sections'
+import { Crackers, Jokes, Live, SettingsSection } from './Sections'
 
-// Every activity is a button in the sidebar, with its own tabs inside the card. debug tabs need Config.Debug.
-interface Tab { id: string; label: string; view: () => ReactNode; debug?: boolean }
+// Every activity is a button in the sidebar, with its own tabs inside the card.
+interface Tab { id: string; label: string; view: () => ReactNode }
 interface Activity { id: string; label: string; icon: typeof X; tabs: Tab[] }
 
 const ACTIVITIES: Activity[] = [
@@ -22,14 +22,12 @@ const ACTIVITIES: Activity[] = [
     { id: 'pools', label: 'Loot pools', view: () => <Pools /> },
     { id: 'jokes', label: 'Jokes', view: () => <Jokes /> },
     { id: 'settings', label: 'Settings', view: () => <SettingsSection /> },
-    { id: 'debug', label: 'Debug', view: () => <DebugSection />, debug: true },
   ] },
   { id: 'advent', label: 'Advent calendar', icon: CalendarDays, tabs: [
     { id: 'live', label: 'Live', view: () => <AdventLive /> },
     { id: 'doors', label: 'Doors', view: () => <AdventDoors /> },
     { id: 'pools', label: 'Loot pools', view: () => <AdventPools /> },
     { id: 'settings', label: 'Settings', view: () => <AdventSettingsTab /> },
-    { id: 'debug', label: 'Debug', view: () => <AdventDebug />, debug: true },
   ] },
   { id: 'tree', label: 'Christmas tree', icon: TreePine, tabs: [
     { id: 'live', label: 'Overview', view: () => <TreeLive /> },
@@ -38,7 +36,6 @@ const ACTIVITIES: Activity[] = [
     { id: 'donations', label: 'Donations', view: () => <TreeDonations /> },
     { id: 'pools', label: 'Loot pools', view: () => <TreePools /> },
     { id: 'settings', label: 'Settings', view: () => <TreeSettingsTab /> },
-    { id: 'debug', label: 'Debug', view: () => <TreeDebug />, debug: true },
   ] },
   { id: 'snow', label: 'Snowmen', icon: Snowflake, tabs: [
     { id: 'live', label: 'Live', view: () => <SnowLive /> },
@@ -54,7 +51,6 @@ export default function Panel() {
   const [tabs, setTabs] = useState<Record<string, string>>({})
   const [drag, setDrag] = useState({ x: 0, y: 0 })
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null)
-  const [debug, setDebug] = useState(false)
   const workspace = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -77,8 +73,7 @@ export default function Panel() {
   }, [])
 
   const current = ACTIVITIES.find((a) => a.id === activity)!
-  const shown = current.tabs.filter((t) => !t.debug || debug)
-  const tab = shown.find((t) => t.id === tabs[activity]) ?? shown[0]
+  const tab = current.tabs.find((t) => t.id === tabs[activity]) ?? current.tabs[0]
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-6">
@@ -121,7 +116,7 @@ export default function Panel() {
         </nav>
         <main aria-labelledby="admin-title" className="col-start-2 row-start-2 mr-2.5 mb-2.5 flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-white/[0.06] bg-panel-2 shadow-[inset_0_1px_2px_rgba(0,0,0,0.22)] sm:mr-3 sm:mb-3">
           <div role="tablist" aria-label={`${current.label} tabs`} className="flex shrink-0 gap-1 overflow-x-auto border-b border-white/[0.06] px-3 sm:px-4">
-            {shown.map((t) => (
+            {current.tabs.map((t) => (
               <button key={t.id} type="button" role="tab" aria-selected={t.id === tab.id}
                 onClick={() => { workspace.current?.scrollTo(0, 0); setTabs((all) => ({ ...all, [activity]: t.id })) }}
                 className={cn('relative h-11 px-3 text-[11px] font-extrabold tracking-[0.07em] whitespace-nowrap uppercase transition-colors focus-visible:text-white focus-visible:outline-none',
@@ -131,7 +126,7 @@ export default function Panel() {
             ))}
           </div>
           <div ref={workspace} className="min-h-0 flex-1 overflow-auto p-3 [scrollbar-gutter:stable] sm:p-4">
-            <AdminProvider onDebug={setDebug}>
+            <AdminProvider>
               <div key={`${activity}:${tab.id}`} className="fade-up min-w-0 motion-reduce:animate-none">{tab.view()}</div>
             </AdminProvider>
           </div>

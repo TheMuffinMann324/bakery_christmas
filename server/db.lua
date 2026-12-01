@@ -144,11 +144,6 @@ function DB.treeStage(round, stage, finished)
     MySQL.update.await('UPDATE christmas_tree SET stage = ?, finished_at = IF(?, NOW(), NULL) WHERE `round` = ?', { stage, finished and 1 or 0, round })
 end
 
--- Debug and admin: sets the total outright.
-function DB.treeTotal(round, total)
-    MySQL.update.await('UPDATE christmas_tree SET total = ? WHERE `round` = ?', { total, round })
-end
-
 -- True only for the call that wrote the row: a reward is collected once.
 function DB.treeClaim(owner, round, stage)
     return changed('INSERT IGNORE INTO christmas_tree_claims (owner, `round`, stage) VALUES (?, ?, ?)', { owner, round, stage })
@@ -191,10 +186,6 @@ end
 
 function DB.adventUnmark(owner, year, day)
     MySQL.query.await('DELETE FROM christmas_advent WHERE owner = ? AND year = ? AND day = ?', { owner, year, day })
-end
-
-function DB.adventClear(owner, year)
-    MySQL.query.await('DELETE FROM christmas_advent WHERE owner = ? AND year = ? AND day <= 25', { owner, year })
 end
 
 function DB.adventStats(year, today)

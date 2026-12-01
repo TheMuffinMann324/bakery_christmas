@@ -1,6 +1,6 @@
 -- The advent calendar. Progress belongs to the character, not the item, so a second calendar gets nobody a second prize.
 -- The server decides the date, what's open and what's inside; the client only shows it.
-Advent = { sessions = {}, handlers = {}, debug = {}, admin = {} }
+Advent = { sessions = {}, handlers = {}, admin = {} }
 
 local T = Config.Text
 local H, A = Advent.handlers, Advent.admin
@@ -10,11 +10,10 @@ local BONUS, GIVEN = 25, 100            -- rows in christmas_advent that aren't 
 -- ---------- the date ----------
 
 -- day is 1-31 in December and 0 the rest of the year. left: seconds until the next one.
-function Advent.today(src)
+function Advent.today()
     local t = os.date('*t', os.time() + Data.adventSettings.hourOffset * 3600)
     local left = (23 - t.hour) * 3600 + (59 - t.min) * 60 + (60 - t.sec)
-    local fake = Config.Debug and src and Advent.debug[src]
-    return { year = t.year, day = fake or (t.month == 12 and t.day or 0), left = left }
+    return { year = t.year, day = t.month == 12 and t.day or 0, left = left }
 end
 
 -- 'opened', 'ready', 'locked' (not yet) or 'missed'
@@ -39,8 +38,8 @@ local function openedDoors(rows)
     return set, n
 end
 
-local function view(src, rows)
-    local today = Advent.today(src)
+local function view(rows)
+    local today = Advent.today()
     local opened, n = openedDoors(rows)
     local states = {}
     for day = 1, 24 do states[day] = Advent.state(day, today, opened) end
@@ -79,7 +78,7 @@ function Advent.use(src)
     if why then return Bridge.notify(src, why, 'error') end
     local owner = Bridge.getIdentifier(src)
     if not owner or Bridge.getItemCount(src, Data.adventSettings.item) < 1 then return Bridge.notify(src, T.adventNone, 'error') end
-    local year = Advent.today(src).year
+    local year = Advent.today().year
     local rows = DB.advent(owner, year)
     settleBonus(src, owner, year, rows)
     -- the lookups can take a moment
@@ -87,7 +86,7 @@ function Advent.use(src)
     Crackers.release(src)
     Advent.sessions[src] = { owner = owner }
     Crackers.setState(src, { m = 'advent' })
-    TriggerClientEvent('bakery_christmas:client:advent', src, view(src, rows))
+    TriggerClientEvent('bakery_christmas:client:advent', src, view(rows))
 end
 
 function H.adventClose(src)
@@ -128,7 +127,7 @@ function H.adventDoor(src, v)
         return fail()
     end
     if Bridge.getItemCount(src, Data.adventSettings.item) < 1 then return fail(T.adventNone) end
-    local today = Advent.today(src)
+    local today = Advent.today()
     local state = Advent.state(day, today, (openedDoors(DB.advent(session.owner, today.year))))
     if state == 'opened' then return fail(T.adventOpened) end
     if state == 'locked' then return fail(today.day == 0 and T.adventClosed or T.adventLocked:format(day)) end
@@ -143,7 +142,7 @@ function H.adventDoor(src, v)
     local rows = DB.advent(session.owner, today.year)
     local bonus = settleBonus(src, session.owner, today.year, rows)
     TriggerEvent('bakery_christmas:advent:opened', src, day, prizes, bonus)
-    return { ok = true, day = day, prizes = public(prizes), bonus = bonus and public(bonus) or nil, note = door.note, view = view(src, rows) }
+    return { ok = true, day = day, prizes = public(prizes), bonus = bonus and public(bonus) or nil, note = door.note, view = view(rows) }
 end
 
 -- ---------- getting one ----------
@@ -154,7 +153,7 @@ function Advent.command(src)
     if not s.enabled then return Bridge.notify(src, T.adventOff, 'error') end
     if Bridge.getItemCount(src, s.item) > 0 then return Advent.use(src) end
     if not s.freeClaim then return Bridge.notify(src, T.adventNone, 'error') end
-    local owner, year = Bridge.getIdentifier(src), Advent.today(src).year
+    local owner, year = Bridge.getIdentifier(src), Advent.today().year
     if not owner or not DB.adventMark(owner, year, GIVEN) then return Bridge.notify(src, T.adventClaimed, 'error') end
     if Bridge.addItem(src, s.item, 1) then return Bridge.notify(src, T.adventGiven, 'success') end
     DB.adventUnmark(owner, year, GIVEN)
@@ -163,7 +162,7 @@ end
 
 function Advent.forget(src)
     close(src)
-    lastUse[src], Advent.debug[src] = nil, nil
+    lastUse[src] = nil
 end
 
 -- Died, got in a car or changed character with it open.
@@ -182,12 +181,12 @@ CreateThread(function()
     end
 end)
 
--- ---------- admin panel and debug ----------
+-- ---------- admin panel ----------
 
-A.adventLive = function(src)
-    local today = Advent.today(src)
+A.adventLive = function()
+    local today = Advent.today()
     local s = DB.adventStats(today.year, today.day)
-    s.day, s.left, s.open, s.debugDay = today.day, today.left, 0, Advent.debug[src]
+    s.day, s.left, s.open = today.day, today.left, 0
     for _ in pairs(Advent.sessions) do s.open = s.open + 1 end
     return s
 end
@@ -206,40 +205,4 @@ A.adventTry = function(src)
     Advent.use(src)
     if not Advent.sessions[src] then return fail('You can\'t hold it up right now.') end
     return { ok = true }
-end
-
-local OFF = 'Debug is off. Set Config.Debug = true and restart the script.'
-
--- Pretends it's this day of December, for this admin only. No day goes back to the real date.
-A.adventDay = function(src, v)
-    if not Config.Debug then return fail(OFF) end
-    local day = type(v) == 'table' and Utils.finite(v.day) or nil
-    Advent.debug[src] = day and math.floor(Utils.clamp(day, 0, 31)) or nil
-    return { ok = true, value = A.adventLive(src) }
-end
-
--- Shuts all of this admin's own doors again.
-A.adventReset = function(src)
-    if not Config.Debug then return fail(OFF) end
-    local owner = Bridge.getIdentifier(src)
-    if not owner then return fail(T.failed) end
-    DB.adventClear(owner, Advent.today(src).year)
-    return { ok = true, value = A.adventLive(src) }
-end
-
-if Config.Debug and Config.AdventDebugCommand ~= '' then
-    RegisterCommand(Config.AdventDebugCommand, function(src, args)
-        if src <= 0 or not Data.adventSettings then return end
-        if not Bridge.isAdmin(src) then return Bridge.notify(src, T.noAccess, 'error') end
-        if args[1] == 'reset' then
-            A.adventReset(src)
-            Bridge.notify(src, 'All your doors are shut again.', 'info')
-        elseif args[1] == 'item' then
-            A.adventGive(src)
-        else
-            A.adventDay(src, { day = tonumber(args[1]) })
-            local day = Advent.debug[src]
-            Bridge.notify(src, day and ('Pretending it\'s %d December.'):format(day) or 'Back to the real date.', 'info')
-        end
-    end, false)
 end

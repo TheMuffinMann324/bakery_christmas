@@ -7,13 +7,14 @@ local deg, asin, atan = math.deg, math.asin, math.atan
 function World.loadModel(model)
     local hash = joaat(model)
     if not IsModelInCdimage(hash) then
-        Utils.debug('missing model', model)
+        Utils.warn('missing model ' .. model)
         return nil
     end
     RequestModel(hash)
     local stop = GetGameTimer() + 5000
     while not HasModelLoaded(hash) and GetGameTimer() < stop do Wait(0) end
-    return HasModelLoaded(hash) and hash or nil
+    if HasModelLoaded(hash) then return hash end
+    SetModelAsNoLongerNeeded(hash)          -- too slow: don't leave it asked for
 end
 
 -- Every object made here is remembered, so stopping the resource can't leave any behind.
@@ -235,7 +236,7 @@ CreateThread(function()
         local me = GetEntityCoords(PlayerPedId())
         for _, player in ipairs(GetActivePlayers()) do
             local id, ped = GetPlayerServerId(player), GetPlayerPed(player)
-            if ped ~= 0 and #(GetEntityCoords(ped) - me) < 90.0 then
+            if ped ~= 0 and #(GetEntityCoords(ped) - me) < Config.HeldDistance then
                 seen[id] = true
                 World.refresh(id, player)
                 local hold = stateOf(id, 'bccHold')
@@ -245,8 +246,6 @@ CreateThread(function()
         for id in pairs(rigs) do
             if not seen[id] then drop(id) end
         end
-        local npc = Debug and Debug.offering()
-        if npc then holders[#holders + 1] = npc end
         World.holders = holders
         Wait(350)
     end

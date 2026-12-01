@@ -417,13 +417,3 @@ A.snowClear = function()
     for _, m in ipairs(all) do remove(m) end
     return { ok = true, value = A.snowLive() }
 end
-
--- The ball you're rolling is big enough straight away.
-if Config.Debug then
-    RegisterCommand(Config.SnowDebugCommand, function(src)
-        if src <= 0 or not loaded or not Bridge.isAdmin(src) then return end
-        local r = Snow.rolls[src]
-        if not r then return Bridge.notify(src, 'Roll a snowball first.', 'info') end
-        r.walked = settings().metres
-    end, false)
-end

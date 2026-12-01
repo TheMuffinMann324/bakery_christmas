@@ -10,7 +10,7 @@ local kq = exports.kq_link
 local function safe(fn)
     local ok, a = pcall(fn)
     if not ok then
-        Utils.debug(('kq_link call failed: %s'):format(a))
+        Utils.warn('kq_link call failed: ' .. tostring(a))
         return nil, false
     end
     return a, true

@@ -1,14 +1,15 @@
 -- A pull, from both players taking an end to the bang. The server owns the clock, the tug and the result;
 -- clients only act it out. Everyone nearby gets the same start and snap events, so they see the same thing.
 --
--- source a of a pull holds the end at the cracker's origin, b the other one. Source 0 is the NPC of an admin testing
--- alone (pull.test, see debug.lua): only that admin sees it, and only they are paid.
+-- source a of a pull holds the end at the cracker's origin, b the other one. Source 0 is the NPC an admin
+-- pulls against with Test in the panel (pull.test): only they see it, and it pays nothing.
 Pulls = { bySource = {}, recent = {}, stats = { total = 0, jackpots = 0 } }
 
 local T = Config.Text
 local APPROACH = 1500           -- ms to walk into place
 local TICK = 150
 local MAX_TAPS = 11             -- per second: more than this is a macro
+local NPC_TAPS = 1.1            -- most per tick, from the test NPC
 local lastPull = {}
 
 function Pulls.cooldown(src)
@@ -98,8 +99,6 @@ local function snap(pull)
     -- the tug decides part of it, luck the rest. rope runs from -1 (a is winning) to 1 (b is winning)
     local w = Data.settings.mode == 'tug' and Data.settings.tugWeight / 100 or 0
     local aWins = math.random() < 0.5 - 0.5 * w * pull.rope
-    local forced = pull.test and pull.test.outcome
-    if forced == 'win' or forced == 'lose' then aWins = (pull.a == pull.me) == (forced == 'win') end
     local winner, loser = pull.a, pull.b
     if not aWins then winner, loser = pull.b, pull.a end
 
@@ -116,7 +115,7 @@ local function snap(pull)
         return cancel(pull, T.gone)
     end
 
-    local res = Rewards.roll(pull.pool, pull.test and pull.test.jackpot)
+    local res = Rewards.roll(pull.pool)
     local prizes, toys = {}, {}
     for i, p in ipairs(res.prizes) do prizes[i], toys[i] = Rewards.public(p), { prop = p.prop, to = p.to } end
     -- no waiting while testing
@@ -127,14 +126,14 @@ local function snap(pull)
         dud = #prizes == 0 and not res.joke and not res.crowns.winner }
     local told = Utils.copy(seen)
     told.prizes, told.joke, told.item, told.crownItem, told.names = prizes, res.joke, pull.cracker.item, Data.settings.crownItem, pull.names
-    told.test = pull.test and { pay = pull.test.pay } or nil
+    told.test = pull.test == true
     send(pull, 'snap', told, seen)
-    if pull.test and not pull.test.pay then return end
+    if pull.test then return end
 
-    if not pull.test then remember(pull, winner, loser, res) end
+    remember(pull, winner, loser, res)
     Rewards.pay(res, winner, loser)
     for who, src in pairs({ winner = winner, loser = loser }) do
-        if res.crowns[who] and src > 0 then
+        if res.crowns[who] then
             -- when the 'put it on' clip, which follows their reaction, has the crown on the head
             SetTimeout((who == 'winner' and Props.winMs or Props.loseMs) + 900, function()
                 if GetPlayerName(src) then Crackers.setCrown(src, res.crowns[who]) end
@@ -142,7 +141,6 @@ local function snap(pull)
             if Data.settings.crownItem ~= '' then Rewards.give(src, 'item', Data.settings.crownItem, 1, Rewards.crownMeta(res.crowns[who])) end
         end
     end
-    if pull.test then return end
     if res.jackpot and Data.settings.announceJackpot then
         for _, p in ipairs(res.prizes) do
             if p.jackpot then
@@ -166,8 +164,8 @@ local function run(pull)
             if Data.settings.mode == 'tug' then
                 local cap = MAX_TAPS * TICK / 1000
                 local a, b = math.min(cap, pull.taps.a), math.min(cap, pull.taps.b)
-                if pull.a == 0 then a = math.random() * pull.test.strength end
-                if pull.b == 0 then b = math.random() * pull.test.strength end
+                if pull.a == 0 then a = math.random() * NPC_TAPS end
+                if pull.b == 0 then b = math.random() * NPC_TAPS end
                 pull.taps.a, pull.taps.b = 0, 0
                 pull.rope = Utils.clamp(pull.rope * 0.985 + (b - a) * 0.055, -1.0, 1.0)
             end

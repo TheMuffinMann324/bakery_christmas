@@ -66,6 +66,10 @@ function Utils.along(h)
     return vector3(math.cos(math.rad(h)), math.sin(math.rad(h)), 0.0)
 end
 
-function Utils.debug(...)
-    if Config.Debug then print('^5[bakery_christmas]^7', ...) end
+-- Something that shouldn't happen. Each one is only printed once, so nothing can flood the console.
+local warned, warnings = {}, 0
+function Utils.warn(message)
+    if warned[message] or warnings >= 100 then return end
+    warned[message], warnings = true, warnings + 1
+    print('^3[bakery_christmas] ' .. message .. '^7')
 end

@@ -1,6 +1,6 @@
 // The advent calendar's tabs.
 import { useEffect, useState, type ReactNode } from 'react'
-import { CalendarDays, DoorOpen, Eye, Gift, PackagePlus, Plus, RotateCcw, Trash2, Trophy, Users } from 'lucide-react'
+import { CalendarDays, DoorOpen, Eye, Gift, PackagePlus, Plus, Trash2, Trophy, Users } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { call } from '@/lib/nui'
 import { type AdventDoor, type AdventLiveData, type AdventPool, type AdventPrize, type AdventSettings, type PoolReward, type RewardSet, type RewardType } from '@/lib/types'
@@ -32,7 +32,7 @@ export function AdventLive() {
   return (
     <div>
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Today" value={a.day === 0 ? '-' : `${a.day} Dec`} sub={a.debugDay != null ? 'pretending, for you only' : a.day === 0 ? 'opens on 1 December' : `next door in ${clock(a.left)}`} icon={<CalendarDays />} />
+        <StatTile label="Today" value={a.day === 0 ? '-' : `${a.day} Dec`} sub={a.day === 0 ? 'opens on 1 December' : `next door in ${clock(a.left)}`} icon={<CalendarDays />} />
         <StatTile label="Opened today" value={a.today} sub={`${a.open} looking at theirs now`} icon={<DoorOpen />} />
         <StatTile label="Taking part" value={a.players} sub="characters this year" icon={<Users />} />
         <StatTile label="Every door" value={a.finished} sub="got the bonus" icon={<Trophy />} />
@@ -280,31 +280,6 @@ export function AdventSettingsTab() {
         <Row title="Clock" text="Hours to add to the server's clock, so doors open at your midnight"><Stepper value={draft.hourOffset} onChange={(v) => set('hourOffset', Math.round(v))} step={1} min={-23} max={23} unit="h" /></Row>
       </Group>
       <SaveBar dirty={dirty} onDiscard={discard} onSave={() => save('adventSettings', draft)} />
-    </div>
-  )
-}
-
-// ---------- debug ----------
-
-export function AdventDebug() {
-  const { data, patch } = useAdmin()
-  const a = data.advent
-  const [day, setDay] = useState(a.debugDay ?? (a.day || 1))
-  const run = async (name: string, args?: unknown) => { const r = await act<AdventLiveData>(name, args); if (r?.value) patch({ advent: r.value }) }
-  return (
-    <div>
-      <Toolbar text="Only affects you. Prizes are real, and everyone else keeps the real date." />
-      <Group title="Date" text={a.debugDay != null ? `For you it's ${a.debugDay} December.` : 'You\'re on the real date.'}>
-        <Row title="Pretend it's" text="0 is before December" wide>
-          <Stepper value={day} onChange={setDay} step={1} min={0} max={31} unit="Dec" />
-          <Button size="sm" onClick={() => run('admin:adventDay', { day })}>Set</Button>
-        </Row>
-        <Row title="Real date"><Button size="sm" variant="secondary" disabled={a.debugDay == null} onClick={() => run('admin:adventDay', {})}><RotateCcw /> Go back</Button></Row>
-      </Group>
-      <Group title="Try it">
-        <Row title="Hold it up" text="Gives you a calendar first if you have none"><Button size="sm" onClick={() => act('admin:adventTry', undefined, true)}><Eye /> Open</Button></Row>
-        <Row title="Shut all your doors" text="Yours only. You can open them, and win, again"><Button size="sm" variant="secondary" onClick={async () => { await run('admin:adventReset'); toast('All your doors are shut again.', 'success') }}><RotateCcw /> Reset</Button></Row>
-      </Group>
     </div>
   )
 }

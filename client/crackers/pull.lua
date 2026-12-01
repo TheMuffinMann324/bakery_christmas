@@ -35,7 +35,7 @@ local function finish(p)
         if not p.freed or id ~= GetPlayerServerId(PlayerId()) then World.hide[id] = nil end
     end
     if p.at then Placed.hide(p.at.id, false) end
-    if p.bot then Debug.finished() end
+    if p.bot then TestPull.finished() end
     -- once let go they may be doing something else already: leave them alone
     if p.me and not p.freed then
         local ped = PlayerPedId()
@@ -248,7 +248,7 @@ local function bang(p)
         SetTimeout(850, function()
             Nui.images()
             Nui.send('result', { won = myWin, other = p.me == 'a' and s.names.b or s.names.a, winner = s.aWins and s.names.a or s.names.b,
-                prizes = s.prizes, item = s.item, crownItem = s.crownItem, joke = s.joke, crown = s.crowns[myWin and 'winner' or 'loser'], jackpot = s.jackpot, test = s.test ~= nil })
+                prizes = s.prizes, item = s.item, crownItem = s.crownItem, joke = s.joke, crown = s.crowns[myWin and 'winner' or 'loser'], jackpot = s.jackpot, test = s.test })
         end)
     end
 
@@ -284,7 +284,7 @@ local function bang(p)
                 World.play(ped, 'crown', false, 5.0)
                 if mine then Effects.sound('crown', GetEntityCoords(ped), 0.7) end
                 Wait(850)
-                if s.test and (bot or not s.test.pay) then testCrown(ped, crown) end
+                if s.test then testCrown(ped, crown) end
                 Wait(1300)
                 World.stop(ped, 'crown')
             end)
@@ -314,7 +314,7 @@ RegisterNetEvent(RES .. ':client:pull', function(d)
         local ok, err = pcall(function()
             if p.me then
                 Session.pull, Session.held, Session.grab = p, nil, nil
-                if p.a == 0 or p.b == 0 then p.botRole, p.bot = p.a == 0 and 'a' or 'b', Debug.partner() end
+                if p.a == 0 or p.b == 0 then p.botRole, p.bot = p.a == 0 and 'a' or 'b', TestPull.partner() end
                 Nui.send('tug', { names = d.names, me = p.me, mode = p.mode, tension = 0, pos = 0 })
                 CreateThread(function() approach(p, PlayerPedId(), p.me) end)
                 if p.bot then CreateThread(function() approach(p, p.bot, p.botRole) end) end
@@ -325,7 +325,6 @@ RegisterNetEvent(RES .. ':client:pull', function(d)
                 Wait(0)
             end
             if p.over then return end
-            if p.me and p.bot then Debug.putDown() end
             if not p.snap then tug(p) end
             if p.over then return end
             if p.snap then bang(p) else finish(p) end

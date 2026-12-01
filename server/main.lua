@@ -139,8 +139,8 @@ register('', { Crackers.handlers, Advent.handlers, Tree.handlers, Snow.handlers 
 end)
 
 local writing = false
-local writes = { save = true, reset = true, removePlaced = true, removeAll = true, treePlace = true, treeRemove = true, treeNew = true, treeAdd = true, treeStage = true, snowRemove = true, snowClear = true }
-register('admin:', { Admin.handlers, Debug.handlers, Advent.admin, Tree.admin, Snow.admin }, function(src, name, handler, payload)
+local writes = { save = true, reset = true, removePlaced = true, removeAll = true, treePlace = true, treeRemove = true, treeNew = true, snowRemove = true, snowClear = true }
+register('admin:', { Admin.handlers, Advent.admin, Tree.admin, Snow.admin }, function(src, name, handler, payload)
     if not Bridge.isAdmin(src) then return { ok = false, error = 'No access.' } end
     if not ready then return { ok = false, error = 'Starting up.' } end
     if not allowed(src, 'admin:' .. name, 200) then return { ok = false, error = 'Slow down.' } end
@@ -156,7 +156,6 @@ AddEventHandler('playerDropped', function()
     local src = source
     Pulls.forget(src)
     Crackers.forget(src)
-    Debug.players[src] = nil
     Advent.forget(src)
     Tree.forget(src)
     Snow.forget(src)

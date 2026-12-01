@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Gift, Hand, Navigation, PackagePlus, PartyPopper, Play, Plus, Star, Trash2, UserRound, Users } from 'lucide-react'
+import { Gift, Navigation, PackagePlus, PartyPopper, Play, Plus, Star, Trash2, Users } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { call, nui } from '@/lib/nui'
-import { DESIGNS, DESIGN_LABEL, type Cracker, type DebugState, type Design, type LiveData, type Settings } from '@/lib/types'
+import { DESIGNS, DESIGN_LABEL, type Cracker, type Design, type LiveData, type Settings } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
@@ -200,45 +200,6 @@ export function SettingsSection() {
         <Row title="Announce jackpots" text="Everyone gets a notification">{toggle('announceJackpot')}</Row>
       </Group>
       <SaveBar dirty={dirty} onDiscard={discard} onSave={() => save('settings', draft)} />
-    </div>
-  )
-}
-
-// ---------- debug ----------
-
-export function DebugSection() {
-  const { data, patch } = useAdmin()
-  const d = data.debug
-  const [cracker, setCracker] = useState(data.crackers[0]?.id ?? '')
-  const set = async (v: Partial<DebugState>) => {
-    const res = await call<{ ok: boolean; value?: DebugState; error?: string }>('admin:debugSet', { ...d, ...v })
-    if (res?.ok && res.value) patch({ debug: res.value })
-    else toast(res?.error || 'That didn\'t work.', 'error')
-  }
-  return (
-    <div>
-      <Toolbar text="Test everything on your own. A local NPC plays the other player through the same steps a real one takes. Only you can see the NPC and use debug crackers." />
-      <Group title="Debug mode" text="Also shows a live readout on screen: state, hand distance, tension and tug.">
-        <Row title="Debug mode">
-          <Switch checked={d.on} onCheckedChange={(v) => set({ on: v })} />
-        </Row>
-        <Row title="Outcome" wide><Segmented value={d.outcome} onChange={(v) => set({ outcome: v })} options={[{ value: 'random', label: 'Random' }, { value: 'win', label: 'I win' }, { value: 'lose', label: 'NPC wins' }]} /></Row>
-        <Row title="NPC strength" text="How hard it pulls back" wide><Segmented value={d.npc} onChange={(v) => set({ npc: v })} options={[{ value: 'easy', label: 'Easy' }, { value: 'normal', label: 'Normal' }, { value: 'hard', label: 'Hard' }]} /></Row>
-        <Row title="Force a jackpot" text="Draws from the pool's jackpot prizes"><Switch checked={d.jackpot} onCheckedChange={(v) => set({ jackpot: v })} /></Row>
-        <Row title="Real prizes" text="Hand over the items, money and crown that come out"><Switch checked={d.pay} onCheckedChange={(v) => set({ pay: v })} /></Row>
-      </Group>
-      <Group title="Try it" text="The panel closes and you're holding or facing a cracker. No item needed.">
-        <Row title="Cracker" wide><SelectField value={cracker} onChange={setCracker} options={data.crackers.map((c) => ({ value: c.id, label: c.label }))} /></Row>
-        <Row title="Hold one out, or put it on a table" text="Stand still and the NPC takes the other end. Place it, take an end, and it comes to the other side" wide>
-          <Button size="sm" onClick={() => act('admin:debugRun', { what: 'hold', id: cracker }, true)}><Hand /> Give me one</Button>
-        </Row>
-        <Row title="Take one from the NPC" text="It holds one out to you, so you're the second player" wide>
-          <Button size="sm" onClick={() => act('admin:debugRun', { what: 'offer', id: cracker }, true)}><UserRound /> NPC offers</Button>
-        </Row>
-        <Row title="Skip to the pull" text="No walking up, straight to the tug" wide>
-          <Button size="sm" variant="secondary" onClick={() => act('admin:test', { id: cracker }, true)}><Play /> Pull now</Button>
-        </Row>
-      </Group>
     </div>
   )
 }

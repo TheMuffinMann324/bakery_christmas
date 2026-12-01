@@ -1,12 +1,20 @@
 # Bakery Christmas
 
-Four Christmas activities for FiveM: **crackers**, an **advent calendar**, a **community Christmas tree** and **snowman building**. Everything is set up in game from one admin panel, and all models, animations and sounds are included.
+**Four Christmas activities for FiveM in one script.** Set everything up in game, with no files to edit. All the models, animations and sounds are included.
+
+| 🎉 [Crackers](#-christmas-crackers) | 📅 [Advent calendar](#-advent-calendar) | 🎄 [Christmas tree](#-christmas-tree) | ⛄ [Snowmen](#-snowmen) |
+| :---: | :---: | :---: | :---: |
+| Pull them with another player | A door to open every day | Decorated by the whole server | Roll, build and dress one |
+
+**Works with** ESX, QBCore, Qbox and ox_inventory, through [kq_link](https://github.com/Kuzkay/kq_link/releases).
+
+**Jump to:** [Admin panel](#-admin-panel) · [Installation](#-installation) · [Commands](#-commands) · [Configuration](#-configuration) · [Troubleshooting](#-troubleshooting)
 
 ---
 
-## Christmas crackers
+## 🎉 Christmas crackers
 
-Hold a cracker out to another player, or leave it on a table for anyone to grab. Both players tap to win the tug of war, and the winner gets the prizes.
+Hold a cracker out to someone, both take an end, and tap to win the tug of war.
 
 | Hold one out | Pull | Snap |
 | :---: | :---: | :---: |
@@ -14,34 +22,46 @@ Hold a cracker out to another player, or leave it on a table for anyone to grab.
 
 **How to play**
 
-1. Use a cracker to hold it out.
+1. **Use** a cracker to hold it out.
 2. Another player targets you and picks **Pull the cracker**.
 3. Both tap **E** until it snaps.
 
-To share one at a table, press **G** while holding it. Scroll turns it and **E** puts it down. Two players then take an end each.
+To leave one on a table, press **G** while holding it. Scroll turns it, **E** puts it down, and two players each take an end.
+
+**Features**
+
+- Six cracker designs, each with its own loot pool
+- Paper crowns to wear, little toys, confetti and a joke in every cracker
+- Tug of war that rewards tapping, or pure luck if you prefer
+- Jackpots, with an announcement to the whole server
 
 <p align="center"><img src="docs/images/result.jpg" alt="The result card with the prizes and the joke on a slip of paper" width="320"></p>
 
 ---
 
-## Advent calendar
+## 📅 Advent calendar
 
-Every character gets their own calendar. Hold it up and open today's door on the model itself, with prizes behind every door and a bonus for opening all 24.
+Every character has their own calendar. Hold it up and click today's door to tear it open.
 
 <p align="center"><img src="docs/images/calendar.jpg" alt="A player holding the advent calendar, with the first door open" width="600"></p>
 
 **How to play**
 
-1. Use the calendar, or type `/advent` to get one.
-2. Click the glowing door.
+1. **Use** the calendar, or type `/advent` to get one.
+2. Click the glowing door. **Esc** puts it away.
 
-A new door unlocks every midnight. **Esc** puts it away.
+**Features**
+
+- A new door every midnight, with set prizes or a loot pool behind each
+- A bonus for opening all 24
+- You choose whether missed doors can still be opened, and for how long
+- Progress is saved to the character, so a second calendar never means a second prize
 
 ---
 
-## Christmas tree
+## 🎄 Christmas tree
 
-The whole server decorates one tree together. Players give money and items to reach shared goals that light it up: the lights, the tinsel, the presents and finally the star. Baubles hang where everyone can see them, and a chalkboard beside the tree shows the top givers.
+One tree for the whole server. Everyone gives money and items to light it up, stage by stage.
 
 | The tree | The leaderboard |
 | :---: | :---: |
@@ -50,77 +70,70 @@ The whole server decorates one tree together. Players give money and items to re
 **How to play**
 
 1. Target the tree and pick **Give to the Christmas tree**.
-2. Each goal reached lights up more of the tree for everyone.
+2. Each goal you reach together lights up more of it: the lights, the tinsel, the presents and the star.
 3. Target it again and pick **Collect tree rewards**.
 
-Use a **Tree bauble** near the tree to hang it. Baubles are won from crackers and the calendar.
+**Features**
+
+- Baubles to win from crackers and the calendar, then hang where everyone can see them
+- A chalkboard showing the goals and the top givers
+- Rewards for everyone who helped, and a bonus for the top givers
+- You choose what can be given, what it's worth and the daily limit
 
 ---
 
-## Snowmen
+## ⛄ Snowmen
 
-Roll a snowball and watch it grow as you walk. Three balls make a snowman, and friends can roll the other pieces. Then dress it up: there are 276 things to choose from, and 73 of them light up.
+Roll a snowball and watch it grow, stack three, then dress your snowman up.
 
-![Seven snowmen, each dressed differently](docs/images/snowmen.jpg)
-
-*Rendered from the included models.*
-
-<p align="center"><img src="docs/images/wardrobe.jpg" alt="The wardrobe, with hats to choose from and a filter for the ones that light up" width="300"></p>
+<p align="center"><a href="https://youtu.be/M1ibK3F0cWk"><img src="docs/images/video-snowmen.jpg" alt="Video: building and dressing a snowman" width="560"></a><br><a href="https://youtu.be/M1ibK3F0cWk">▶ Watch the video</a></p>
 
 **How to play**
 
 1. Type `/snowman` and walk to roll the snowball bigger.
-2. Press **E** to set down the bottom. Roll a body and a head the same way, and press **E** beside it to lift them on.
-3. Target the finished snowman and pick **Dress the snowman**. Hover to try something on, click to keep it.
+2. Press **E** to set it down. Roll a body and a head the same way, and press **E** beside it to lift them on.
+3. Target it and pick **Dress the snowman**. Hover to try something on, click to keep it.
 
-Everyone who placed a ball gets a reward, up to a daily limit. Other players can admire it, and it melts after a day. **X** leaves a snowball behind.
+Changed your mind? **X** leaves a snowball behind.
 
----
+**Features**
 
-## Snowmen
-
-Roll a snowball and watch it grow as you walk. Three balls make a snowman, and friends can roll the other pieces. Then dress it up: there are 276 things to choose from, and 73 of them light up.
-
-<p align="center"><a href="https://youtu.be/M1ibK3F0cWk"><img src="docs/images/video-snowmen.jpg" alt="Video: building and dressing a snowman" width="480"></a><br><a href="https://youtu.be/M1ibK3F0cWk">Watch the video</a></p>
+- **276 things to wear, hold or stand beside it**, and 73 of them light up the snow around them
+- Friends can roll the other pieces, and everyone nearby sees it happen
+- A reward for everyone who helped, up to a daily limit
+- Other players can admire it, and it melts after a day
+- Optionally only when there's snow on the ground
 
 ![Seven snowmen, each dressed differently](docs/images/snowmen.jpg)
 
-*Rendered from the included models.*
-
-<p align="center"><img src="docs/images/wardrobe.jpg" alt="The wardrobe, with hats to choose from and a filter for the ones that light up" width="300"></p>
-
-**How to play**
-
-1. Type `/snowman` and walk to roll the snowball bigger.
-2. Press **E** to set down the bottom. Roll a body and a head the same way, and press **E** beside it to lift them on.
-3. Target the finished snowman and pick **Dress the snowman**. Hover to try something on, click to keep it.
-
-Everyone who placed a ball gets a reward, up to a daily limit. Other players can admire it, and it melts after a day. **X** leaves a snowball behind.
+<p align="center"><img src="docs/images/wardrobe.jpg" alt="The wardrobe, with hats to choose from and a filter for the ones that light up" width="280"></p>
 
 ---
 
-## Admin panel
+## 🛠 Admin panel
 
-Type `/christmas` to open it. Pick an activity on the left, then a tab. Changes save straight away, with no restart.
+Type `/christmas`. Pick an activity on the left, then a tab. Press save and it applies straight away, with no restart.
 
-<p align="center"><a href="https://youtu.be/g8xkTNhKPEY"><img src="docs/images/video-admin.jpg" alt="Video: a look through the admin panel" width="480"></a><br><a href="https://youtu.be/g8xkTNhKPEY">Watch the video</a></p>
+<p align="center"><a href="https://youtu.be/g8xkTNhKPEY"><img src="docs/images/video-admin.jpg" alt="Video: a look through the admin panel" width="560"></a><br><a href="https://youtu.be/g8xkTNhKPEY">▶ Watch the video</a></p>
 
-| Crackers | Advent calendar | Christmas tree | Snowmen |
-| :---: | :---: | :---: | :---: |
-| ![The crackers page of the admin panel](docs/images/admin-crackers.png) | ![The advent calendar page of the admin panel](docs/images/admin-advent.png) | ![The Christmas tree page of the admin panel](docs/images/admin-tree.png) | ![The snowmen page of the admin panel](docs/images/admin-snowmen.png) |
-| Crackers, loot pools, jokes and a live view of every pull | What's behind each door, loot pools and who has opened what | Placing the tree, goals, donations and rewards | Every snowman, what they can wear, loot pools and limits |
+| Activity | What you can change |
+| --- | --- |
+| 🎉 **Crackers** | Cracker types, loot pools, jokes, the tug of war and where crackers can be placed. See every pull live, and try one against an NPC |
+| 📅 **Advent calendar** | What's behind each door, loot pools, missed doors and the free calendar. See who has opened what |
+| 🎄 **Christmas tree** | Where it stands, goals, donations, rewards, baubles and limits. See the top givers |
+| ⛄ **Snowmen** | What they can wear and whether it costs an item, loot pools, limits and melting. See and remove any snowman |
 
-To place the tree or its chalkboard, aim at the ground. Scroll turns it and **E** places it.
+Every activity has an on/off switch, and a **Defaults** button if you want to start again. To place the tree or its chalkboard, aim at the ground, scroll to turn it and press **E**.
 
 ---
 
-## Installation
+## 📦 Installation
 
-**Requirements:** OneSync, [ox_lib](https://github.com/overextended/ox_lib/releases), [oxmysql](https://github.com/overextended/oxmysql/releases) and [kq_link](https://github.com/Kuzkay/kq_link/releases). kq_link connects your framework, inventory and target.
+**You need:** OneSync, [ox_lib](https://github.com/overextended/ox_lib/releases), [oxmysql](https://github.com/overextended/oxmysql/releases) and [kq_link](https://github.com/Kuzkay/kq_link/releases).
 
-**1. Add the resource.** Put the folder in `resources` and name it `bakery_christmas`.
+**1. Add the resource.** Put the folder in `resources` and make sure it's named `bakery_christmas`.
 
-**2. Update `server.cfg`.** Add this after your framework and inventory:
+**2. Add this to `server.cfg`**, after your framework and inventory:
 
 ```cfg
 ensure ox_lib
@@ -133,48 +146,66 @@ add_ace group.admin bakery_christmas.admin allow
 
 **3. Add the items.**
 
-| Inventory | What to do |
+| You use | Do this |
 | --- | --- |
 | ox_inventory | Copy `install/ox_items.lua` into `ox_inventory/data/items.lua` |
 | QBCore | Copy `install/qb_items.lua` into `qb-core/shared/items.lua` |
 | ESX | Run `install/esx_items.sql` on your database |
 
-Then copy `install/images` into your inventory's image folder.
+Then copy the pictures in `install/images` into your inventory's image folder.
 
 **4. Restart the server.** The database tables are made for you.
 
----
-
-## Commands
-
-| Command | What it does |
-| --- | --- |
-| `/advent` | Hold up your advent calendar |
-| `/snowman` | Start rolling a snowball |
-| `/crown` | Take off your paper crown |
-| `/crackerclaim` | Collect prizes that didn't fit in your inventory |
-| `/christmas` | Open the admin panel (admins only) |
+**5. In game, type `/christmas`** and place the tree. The other activities are ready to go.
 
 ---
 
-## Configuration
+## ⌨ Commands
 
-Almost everything is in the admin panel. `config.lua` only holds what needs a restart, like command names, keys and draw distances. Each option has a comment.
-
-**Testing on your own:** set `Config.Debug = true` and restart. Admins can then pull crackers against an NPC, change the calendar's date, add points to the tree and finish a snowball straight away with `/snowdebug`. Keep it off on a live server, because the prizes are real.
+| Command | Who | What it does |
+| --- | --- | --- |
+| `/snowman` | Everyone | Start rolling a snowball |
+| `/advent` | Everyone | Hold up your advent calendar, or get one |
+| `/crown` | Everyone | Take off your paper crown |
+| `/crackerclaim` | Everyone | Collect prizes that didn't fit in your inventory |
+| `/christmas` | Admins | Open the admin panel |
 
 ---
 
-## Troubleshooting
+## ⚙ Configuration
+
+Almost everything is in the admin panel. `config.lua` only has what needs a restart, and every option has a comment:
+
+- Command names and keys
+- Who is an admin
+- All the text players see
+- How close things are loaded
+
+**Performance.** Props are only loaded while a player is near them, and let go of when they leave. These are the distances you can change:
+
+| What | Loaded within | Setting |
+| --- | --- | --- |
+| Christmas tree | 150 m | `Config.Tree.distance` |
+| Snowmen | 80 m | `Config.Snow.distance` |
+| Snowballs being rolled | 60 m | `Config.Snow.rollDistance` |
+| Chalkboard | 60 m | `Config.Tree.boardDistance` |
+| Baubles | 60 m | `Config.Tree.baubleDistance` |
+| Crackers, crowns and calendars players hold or wear | 60 m | `Config.HeldDistance` |
+| Crackers on tables | 40 m | `Config.StreamDistance` |
+| Light from snowmen | 30 m | `Config.Snow.lightDistance` |
+
+---
+
+## ❓ Troubleshooting
 
 | Problem | Fix |
 | --- | --- |
-| Props are invisible or you walk through them | Reconnect to the server |
+| Props are invisible, or you walk through them | Reconnect, so your game downloads the models |
 | Using an item does nothing | Check the folder is named `bakery_christmas` |
 | No target option | Check targeting is set up in kq_link |
-| No access to `/christmas` | Add the `add_ace` line from step 2 |
-| The frame rate drops near lots of lit snowmen | Lower `Config.Snow.maxLights` in `config.lua`, or the number of snowmen in the panel |
-| The chalkboard is blank | Walk closer. It only draws within 30 m |
+| `/christmas` says you don't have access | Add the `add_ace` line from step 2 |
+| The chalkboard is blank | Walk closer. It's only drawn within 30 m |
+| Low frame rate near lots of lit snowmen | Lower `Config.Snow.maxLights`, or how many snowmen are allowed in the panel |
 
 ---
 
@@ -183,9 +214,7 @@ Almost everything is in the admin panel. `config.lua` only holds what needs a re
 - [TheMuffinMann324](https://github.com/TheMuffinMann324): author
 - [Claude](https://claude.com/claude-code) (Anthropic): code, interface, props, animations and sounds
 
-The 3D props, textures, animations and sounds were generated with AI by Claude, which wrote the scripts that build them.
-
----
+The 3D props, textures, animations and sounds were generated with AI by Claude, which wrote the scripts that build them. The line-up of snowmen is a render of the included models.
 
 ## License
 

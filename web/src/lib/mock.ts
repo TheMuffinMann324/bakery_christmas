@@ -39,7 +39,6 @@ const data: AdminData = {
       { at: now() - 300, winner: 'Jamie', loser: 'Alex', cracker: 'Classic cracker', design: 'red', prizes: ['Pair of dice'], jackpot: false },
     ], stats: { total: 47, jackpots: 2 }, serverTime: now(),
   },
-  debugAllowed: true,
   adventSettings: { enabled: true, item: 'advent_calendar', catchUp: 'always', catchUpDays: 3, lastDay: 31, hourOffset: 0, freeClaim: true, announceBonus: true },
   adventDoors: Array.from({ length: 25 }, (_, i) => (i === 0 || i >= 23
     ? { day: i + 1, type: 'prizes' as const, pool: '', draws: 1, note: i === 0 ? 'It begins!' : 'Merry Christmas!', prizes: [{ type: 'item' as const, item: 'cracker_red', label: 'Classic cracker', amount: 2 }, ...(i ? [{ type: 'money' as const, item: 'cash', label: 'Christmas money', amount: 5000 }] : [])] }
@@ -48,8 +47,7 @@ const data: AdminData = {
     { id: 'small', label: 'Small surprises', rewards: [{ type: 'item', item: 'cracker_red', label: 'Classic cracker', min: 1, max: 2, weight: 30 }, { type: 'money', item: 'cash', label: 'Pocket money', min: 50, max: 200, weight: 30 }] },
     { id: 'big', label: 'Big surprises', rewards: [{ type: 'item', item: 'cracker_gold', label: 'Luxury cracker', min: 1, max: 2, weight: 40 }] },
   ],
-  advent: { doors: [41, 38, 40, 36, 33, 35, 30, 12, ...Array(16).fill(0)], finished: 0, players: 46, today: 12, day: 8, left: 18730, open: 3, debugDay: null },
-  debug: { on: true, outcome: 'random', npc: 'normal', jackpot: false, pay: false },
+  advent: { doors: [41, 38, 40, 36, 33, 35, 30, 12, ...Array(16).fill(0)], finished: 0, players: 46, today: 12, day: 8, left: 18730, open: 3 },
   treeSettings: { enabled: true, baubleItem: 'tree_bauble', baublePoints: 25, dailyCap: 5000, minPoints: 100, topCount: 3, announce: true,
     top: { type: 'prizes', pool: '', draws: 1, prizes: [{ type: 'money', item: 'cash', label: 'Top giver bonus', amount: 25000 }, { type: 'item', item: 'cracker_ring', label: 'Ruby ring', amount: 1 }] } },
   treeGoals: [
@@ -92,11 +90,8 @@ export function mockCall(name: string, args?: any): unknown {
     case 'admin:snowLive': return { ...structuredClone(data.snow), serverTime: now() }
     case 'admin:snowRemove': data.snow.men = data.snow.men.filter((m) => m.id !== args.id); return { ok: true, value: structuredClone(data.snow) }
     case 'admin:snowClear': data.snow.men = []; return { ok: true, value: structuredClone(data.snow) }
-    case 'admin:adventDay': data.advent.debugDay = args?.day ?? null; return { ok: true, value: structuredClone(data.advent) }
-    case 'admin:adventReset': return { ok: true, value: structuredClone(data.advent) }
     case 'admin:save': (data as any)[args.section] = args.value; return { ok: true, value: structuredClone(args.value) }
     case 'admin:reset': return { ok: true, value: structuredClone((data as any)[args.section]) }
-    case 'admin:debugSet': data.debug = { ...data.debug, ...args }; return { ok: true, value: { ...data.debug } }
     case 'admin:removePlaced': data.live.placed = data.live.placed.filter((p) => p.id !== args.id); return { ok: true, value: structuredClone(data.live) }
   }
   return { ok: true }

@@ -32,7 +32,7 @@ function Rewards.public(p)
 end
 
 -- Returns { crowns = { winner, loser }, joke, confetti, prizes = { entry + amount } }
-function Rewards.roll(pool, forceJackpot)
+function Rewards.roll(pool)
     local res = { crowns = {}, prizes = {}, confetti = roll(pool.confettiChance), jackpot = false }
     if roll(pool.crownChance) then
         local i = math.random(#Props.crowns)
@@ -41,15 +41,7 @@ function Rewards.roll(pool, forceJackpot)
         if pool.crownFor == 'both' then res.crowns.loser = Props.crowns[(i - 1 + math.random(#Props.crowns - 1)) % #Props.crowns + 1] end
     end
     if #Data.jokes > 0 and roll(pool.jokeChance) then res.joke = Data.jokes[math.random(#Data.jokes)] end
-    local list, n = pool.rewards, math.random(pool.minDraws, pool.maxDraws)
-    if forceJackpot then
-        local only = {}
-        for _, e in ipairs(pool.rewards) do
-            if e.jackpot and e.weight > 0 then only[#only + 1] = e end
-        end
-        if #only > 0 then list, n = only, 1 end
-    end
-    for _, e in ipairs(Rewards.draw(list, n)) do
+    for _, e in ipairs(Rewards.draw(pool.rewards, math.random(pool.minDraws, pool.maxDraws))) do
         res.prizes[#res.prizes + 1] = { type = e.type, item = e.item, label = e.label, amount = Rewards.amount(e), to = e.to, prop = e.prop, jackpot = e.jackpot }
         if e.jackpot then res.jackpot, res.confetti = true, true end
     end
@@ -95,7 +87,7 @@ end
 function Rewards.pay(res, winner, loser)
     for _, p in ipairs(res.prizes) do
         for role, src in pairs({ winner = winner, loser = loser }) do
-            if (p.to == role or p.to == 'both') and src > 0 and GetPlayerName(src) then
+            if (p.to == role or p.to == 'both') and GetPlayerName(src) then
                 Rewards.prize(src, src == winner and loser or winner, p)
             end
         end

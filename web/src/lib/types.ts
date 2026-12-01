@@ -28,9 +28,8 @@ export interface LiveData {
   placed: PlacedCracker[]; active: { id: number; a: string; b: string; label: string }[]; held: number
   recent: Recent[]; stats: { total: number; jackpots: number }; serverTime: number
 }
-export interface DebugState { on: boolean; outcome: 'random' | 'win' | 'lose'; npc: 'easy' | 'normal' | 'hard'; jackpot: boolean; pay: boolean }
 
-export interface AdminData { settings: Settings; crackers: Cracker[]; pools: Pool[]; jokes: Joke[]; live: LiveData; debug: DebugState; debugAllowed: boolean
+export interface AdminData { settings: Settings; crackers: Cracker[]; pools: Pool[]; jokes: Joke[]; live: LiveData
   adventSettings: AdventSettings; adventDoors: AdventDoor[]; adventPools: AdventPool[]; advent: AdventLiveData
   treeSettings: TreeSettings; treeGoals: TreeGoal[]; treeDonations: TreeDonation[]; treePools: AdventPool[]; tree: TreeLiveData
   snowSettings: SnowSettings; snowPools: AdventPool[]; snowProps: SnowProp[]; snow: SnowLiveData }
@@ -47,7 +46,7 @@ export interface RewardSet { type: 'prizes' | 'pool'; pool: string; draws: numbe
 export interface AdventDoor extends RewardSet { day: number; note: string }
 export interface PoolReward { type: RewardType; item: string; label: string; min: number; max: number; weight: number }
 export interface AdventPool { id: string; label: string; rewards: PoolReward[] }
-export interface AdventLiveData { doors: number[]; finished: number; players: number; today: number; day: number; left: number; open: number; debugDay?: number | null }
+export interface AdventLiveData { doors: number[]; finished: number; players: number; today: number; day: number; left: number; open: number }
 export interface AdventView { day: number; left: number; states: ('opened' | 'ready' | 'locked' | 'missed')[]; opened: number; bonus: boolean }
 export interface AdventPrizeCard { day: number; prizes: { type: RewardType; item?: string; label: string; amount: number }[]; bonus?: AdventPrizeCard['prizes']; note?: string }
 

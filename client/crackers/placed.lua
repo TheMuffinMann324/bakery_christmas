@@ -120,7 +120,7 @@ local function act(name, t)
     CreateThread(function()
         local ped = PlayerPedId()
         if name == 'join' then
-            if t.id == 0 then Debug.join() else Nui.act('join', { target = t.id }) end
+            Nui.act('join', { target = t.id })
         elseif name == 'pickup' then
             face(ped, t.c)
             if Nui.act('pickup', { id = t.id }) then
@@ -134,7 +134,6 @@ local function act(name, t)
             local res = Nui.act('grab', { id = t.id, e = t.e })
             busy = false
             if res and res.waiting and not Session.pull then
-                if res.debug then Debug.grabbed(t.c) end
                 waitAt(t)
             end
         end

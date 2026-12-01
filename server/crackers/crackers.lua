@@ -61,7 +61,7 @@ end
 
 function Crackers.broadcast(p, gone)
     for src, bucket in pairs(buckets) do
-        if bucket == p.bucket and (not p.only or p.only == src) then TriggerClientEvent('bakery_christmas:client:placed', src, gone and p.id or view(p, src)) end
+        if bucket == p.bucket then TriggerClientEvent('bakery_christmas:client:placed', src, gone and p.id or view(p, src)) end
     end
 end
 local broadcast = Crackers.broadcast
@@ -82,7 +82,7 @@ function Crackers.sync(src)
     if not GetPlayerName(src) then return end
     local bucket, out = GetPlayerRoutingBucket(src), {}
     owners[src], buckets[src] = owner, bucket
-    for _, p in ipairs(Crackers.where(function(p) return p.bucket == bucket and (not p.only or p.only == src) end)) do out[#out + 1] = view(p, src) end
+    for _, p in ipairs(Crackers.where(function(p) return p.bucket == bucket end)) do out[#out + 1] = view(p, src) end
     TriggerClientEvent('bakery_christmas:client:all', src, out, Data.public())
     Snow.sync(src)
 end
@@ -104,7 +104,7 @@ end
 function Crackers.removePlaced(p)
     if Crackers.placed[p.id] ~= p then return false end
     Crackers.placed[p.id] = nil
-    if not p.only then DB.deletePlaced(p.id) end
+    DB.deletePlaced(p.id)
     broadcast(p, true)
     for e = 1, 2 do
         if p.ends[e] then Crackers.setState(p.ends[e], nil) end
@@ -195,14 +195,12 @@ function H.place(src, v)
     -- somebody may have taken the other end meanwhile
     if Crackers.held[src] ~= c or Pulls.bySource[src] then return fail(T.notNow) end
     Crackers.unhold(src)
-    if not c.debug and not Bridge.removeItem(src, c.item, 1) then return fail(T.noItem) end
+    if not Bridge.removeItem(src, c.item, 1) then return fail(T.noItem) end
     local p = {
         id = Utils.uid('c'), cracker = c, x = Utils.round(x), y = Utils.round(y), z = Utils.round(z), h = Utils.round(h % 360.0, 1),
         bucket = GetPlayerRoutingBucket(src), owner = owner, at = os.time(), ends = {},
-        only = c.debug and src or nil,          -- debug crackers exist for that admin only and are never saved
     }
-    local ok, err = true, nil
-    if not c.debug then ok, err = pcall(DB.savePlaced, p) end
+    local ok, err = pcall(DB.savePlaced, p)
     if not ok then
         print('^1[bakery_christmas] could not save a placed cracker: ' .. tostring(err) .. '^7')
         Rewards.give(src, 'item', c.item, 1)
@@ -218,7 +216,7 @@ end
 local function reachable(src, v)
     local p = type(v.id) == 'string' and Crackers.placed[v.id]
     local pos = Crackers.pos(src)
-    if not p or not pos or GetPlayerRoutingBucket(src) ~= p.bucket or (p.only and p.only ~= src) then return nil, T.gone end
+    if not p or not pos or GetPlayerRoutingBucket(src) ~= p.bucket then return nil, T.gone end
     if #(pos - vector3(p.x, p.y, p.z)) > Data.settings.reach + 1.5 then return nil, T.tooFar end
     return p, pos
 end
@@ -229,7 +227,7 @@ function H.pickup(src, v)
     if Data.settings.pickup == 'owner' and p.owner ~= Bridge.getIdentifier(src) then return fail(T.notYours) end
     if not Crackers.idle(p) then return fail(T.busy) end
     if not Crackers.removePlaced(p) then return fail(T.gone) end
-    if not p.only then Rewards.give(src, 'item', p.cracker.item, 1) end
+    Rewards.give(src, 'item', p.cracker.item, 1)
     Pulls.sound(vector3(p.x, p.y, p.z), 'grab', p.bucket)
     return { ok = true }
 end
@@ -266,14 +264,14 @@ function H.grab(src, v)
         Crackers.release(src)
         return fail()
     end
-    return { ok = true, waiting = not other, debug = p.only ~= nil }
+    return { ok = true, waiting = not other }
 end
 
 -- A cracker held out by another player.
 function H.join(src, v)
     local other = Utils.finite(v.target)
     local c = other and Crackers.held[other]
-    if not c or c.debug or other == src or Pulls.bySource[other] then return fail(T.gone) end
+    if not c or other == src or Pulls.bySource[other] then return fail(T.gone) end
     local why = Crackers.blocked(src) or (Crackers.blocked(other) and T.notNow)
     if why then return fail(why) end
     local a, b = Crackers.pos(other), Crackers.pos(src)
@@ -292,19 +290,8 @@ end
 
 -- ---------- housekeeping ----------
 
--- A cracker that isn't in any inventory, for testing alone.
-function Crackers.debugHold(src, c)
-    Crackers.release(src)
-    c = Utils.copy(c)
-    c.debug = true
-    Crackers.held[src] = c
-    Crackers.setState(src, { m = 'hold', d = c.design, x = true })
-    TriggerClientEvent('bakery_christmas:client:hold', src, { design = c.design, debug = true })
-end
-
 function Crackers.forget(src)
     Crackers.release(src)
-    Debug.clear(src)
     buckets[src], owners[src], lastUse[src], Crackers.crowns[src] = nil, nil, nil, nil
 end
 
@@ -325,13 +312,13 @@ end
 local function expire()
     local minutes = Data.settings and Data.settings.expireMinutes or 0
     if minutes <= 0 then return end
-    local old = Crackers.where(function(p) return not p.only and Crackers.idle(p) and os.time() - (p.at or 0) > minutes * 60 end)
+    local old = Crackers.where(function(p) return Crackers.idle(p) and os.time() - (p.at or 0) > minutes * 60 end)
     for _, p in ipairs(old) do Crackers.giveBack(p) end
 end
 
 -- Out of the world and into its owner's /crackerclaim.
 function Crackers.giveBack(p)
-    if not p.pull and Crackers.removePlaced(p) and p.owner and not p.only then DB.addOwed(p.owner, 'item', p.cracker.item, 1) end
+    if not p.pull and Crackers.removePlaced(p) and p.owner then DB.addOwed(p.owner, 'item', p.cracker.item, 1) end
 end
 
 -- One player's error, or one failed query, must never stop this for everybody else.

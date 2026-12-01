@@ -77,7 +77,7 @@ end
 
 RegisterNetEvent(RES .. ':client:hold', function(d)
     if source ~= 65535 or Session.held then return end
-    local held = { design = d.design, debug = d.debug }
+    local held = { design = d.design }
     Session.held = held
     local keys = { { K.cancel.label, 'Put away' } }
     if Session.settings.allowPlacing then table.insert(keys, 1, { K.place.label, 'Put it down' }) end

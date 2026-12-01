@@ -29,7 +29,10 @@ local crouched = false
 local function crouch(ped, on)
     if crouched == on then return end
     crouched = on
-    if not on then return Bridge.restoreWalk(ped) end
+    if not on then
+        RemoveAnimSet(P.crouch)
+        return Bridge.restoreWalk(ped)
+    end
     RequestAnimSet(P.crouch)
     local untilT = GetGameTimer() + 1000
     while not HasAnimSetLoaded(P.crouch) and GetGameTimer() < untilT do Wait(0) end
@@ -58,9 +61,21 @@ end
 
 local balls = {}                -- [server id] = { e, k, pos, q }
 
+-- The size a ball grows to next is loaded ahead, and let go of as soon as it isn't next any more.
+local function ahead(b, k)
+    local hash = k and k < P.sizes and joaat(P.ball(k + 1)) or nil
+    if b.next == hash then return end
+    if b.next then SetModelAsNoLongerNeeded(b.next) end
+    if hash then RequestModel(hash) end
+    b.next = hash
+end
+
 local function dropBall(id)
-    if balls[id] then World.delete(balls[id].e) end
+    local b = balls[id]
     balls[id] = nil
+    if not b then return end
+    World.delete(b.e)
+    ahead(b)
 end
 
 local function sizeOf(id)
@@ -102,7 +117,7 @@ local function rollBall(id, ped, k)
         SetEntityCoordsNoOffset(b.e, pos.x, pos.y, pos.z, false, false, false)
         SetEntityQuaternion(b.e, b.q.x, b.q.y, b.q.z, b.q.w)
     end
-    RequestModel(joaat(P.ball(math.min(k + 1, P.sizes))))
+    ahead(b, k)
 end
 
 CreateThread(function()
@@ -292,7 +307,7 @@ CreateThread(function()
         if dirty or GetGameTimer() - last > 600 then
             dirty, last = false, GetGameTimer()
             local ok, err = pcall(update)
-            if not ok then Utils.debug('snowmen', err) end
+            if not ok then Utils.warn('snowmen: ' .. tostring(err)) end
         end
         Wait(50)
     end
@@ -396,7 +411,7 @@ RegisterNetEvent(RES .. ':client:snowLift', function(id, stage, src)
             FreezeEntityPosition(ped, false)
             SnowView.lifting = false
         end
-        if not ok then Utils.debug('lifting', err) end
+        if not ok then Utils.warn('lifting: ' .. tostring(err)) end
     end)
 end)
 
@@ -518,7 +533,7 @@ local function begin()
     end)
     starting = false
     if not ok then
-        Utils.debug('rolling', err)
+        Utils.warn('rolling: ' .. tostring(err))
         Nui.call('snowCancel')
         finish(ped)
     end

@@ -4,32 +4,6 @@ Config = {}
 -- This file holds what needs a restart, plus the factory defaults the panel's "Defaults" button restores.
 
 -- ============================================================
--- Debug
--- ============================================================
--- Keep this off on a live server. While it's on, admins can test alone with an NPC as the other player, using free
--- crackers that hand out real prizes. Off, none of it exists: no command, no Debug tab, and Test in the panel pays nothing.
-Config.Debug = false
-Config.DebugCommand = 'crackerdebug'    -- admins only
---   /crackerdebug                      on / off, with a readout on screen
---   /crackerdebug hold [id]            a free cracker in your hand. Stand still and the NPC takes the other end,
---                                      or put it down and take an end
---   /crackerdebug offer [id]           the NPC holds one out to you
---   /crackerdebug win | lose | random  who wins
---   /crackerdebug easy | normal | hard how hard the NPC pulls
---   /crackerdebug jackpot              force a jackpot (toggle)
---   /crackerdebug pay                  real prizes, on by default (toggle)
-Config.AdventDebugCommand = 'adventdebug'   -- admins only
---   /adventdebug <day>                 pretend it's that day of December, for you only. No day: back to the real date
---   /adventdebug reset                 shut all of your own doors
---   /adventdebug item                  a calendar
-Config.TreeDebugCommand = 'treedebug'       -- admins only
---   /treedebug add <points>            adds points to the tree as if you gave them (they count for you)
---   /treedebug stage <n>               jumps the tree to goal n (0 = bare)
---   /treedebug bauble                  a bauble
---   /treedebug new                     a fresh tree: every point, bauble and reward claimed so far is left behind
-Config.SnowDebugCommand = 'snowdebug'       -- admins only: the snowball you're rolling is big enough straight away
-
--- ============================================================
 -- Admins
 -- ============================================================
 -- Anyone with this ace, or a license listed below, can open the admin panel.
@@ -68,7 +42,8 @@ Config.Boxes = {
 -- ============================================================
 -- World
 -- ============================================================
-Config.StreamDistance = 40.0        -- placed crackers are spawned (locally) this close
+Config.StreamDistance = 40.0        -- placed crackers are only loaded this close
+Config.HeldDistance = 60.0          -- crackers, crowns and calendars other players are holding or wearing, this close
 Config.SoundDistance = 28.0         -- the bang is heard this far
 Config.Volume = 0.8
 Config.CrownBone = 31086            -- SKEL_Head. Crowns are modelled in its space, so the offset is only for fine tuning
@@ -81,15 +56,16 @@ Config.Confetti = {
 }
 
 Config.Tree = {
-    distance = 300.0,               -- the tree is spawned (locally) this close
-    baubleDistance = 90.0,          -- and the baubles on it this close
-    boardDistance = 30.0,           -- the leaderboard is drawn on the chalkboard this close
+    distance = 150.0,               -- the tree is only loaded this close
+    baubleDistance = 60.0,          -- and the baubles on it this close
+    boardDistance = 60.0,           -- the chalkboard is only loaded this close
+    screenDistance = 30.0,          -- and the leaderboard on it drawn this close
     reach = 6.0,                   -- how close to the trunk you have to be to give, hang a bauble or collect
     hang = { dict = 'mp_common', clip = 'givetake1_a', ms = 1300 },
 }
 
 Config.Snow = {
-    distance = 80.0,                -- snowmen are spawned (locally) this close
+    distance = 80.0,                -- snowmen are only loaded this close
     rollDistance = 60.0,            -- and snowballs other players are rolling this close
     lightDistance = 30.0,           -- what glows lights up the snow round it this close (0 = never)
     maxLights = 24,                 -- at most this many lights at once, the nearest snowmen's first

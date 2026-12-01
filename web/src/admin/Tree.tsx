@@ -285,28 +285,3 @@ export function TreeSettingsTab() {
     </div>
   )
 }
-
-// ---------- debug ----------
-
-export function TreeDebug() {
-  const { data, patch } = useAdmin()
-  const [points, setPoints] = useState(1000)
-  const [stage, setStage] = useState(data.tree.stage)
-  const run = async (name: string, args?: unknown) => { const r = await act<TreeLiveData>(name, args); if (r?.value) patch({ tree: treeLive(r.value) }) }
-  return (
-    <div>
-      <Toolbar text="Changes the real tree, for everyone. Points added here count as yours, so you can collect the rewards." />
-      <Group title="Points">
-        <Row title="Add points" wide>
-          <Stepper value={points} onChange={setPoints} step={500} min={1} max={10000000} />
-          <Button size="sm" onClick={() => run('admin:treeAdd', { points })}><Plus /> Add</Button>
-        </Row>
-        <Row title="Jump to a goal" text="0 is the bare tree. Going back lowers the points to that goal's" wide>
-          <Stepper value={stage} onChange={setStage} step={1} min={0} max={data.treeGoals.length} />
-          <Button size="sm" variant="secondary" onClick={() => run('admin:treeStage', { stage })}>Set</Button>
-        </Row>
-      </Group>
-    </div>
-  )
-}
-

@@ -48,15 +48,13 @@ function normalise(d: AdminData): AdminData {
   }
 }
 
-export function AdminProvider({ children, onDebug }: { children: ReactNode; onDebug: (allowed: boolean) => void }) {
+export function AdminProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<AdminData | null>(null)
 
   useEffect(() => {
     void call<AdminData>('admin:getData').then((d) => {
-      if (d && d.settings) {
-        setData(normalise(d))
-        onDebug(d.debugAllowed === true)
-      } else toast((d as any)?.error || 'Could not load the admin data.', 'error')
+      if (d && d.settings) setData(normalise(d))
+      else toast((d as any)?.error || 'Could not load the admin data.', 'error')
     })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
