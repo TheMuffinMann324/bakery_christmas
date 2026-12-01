@@ -66,7 +66,7 @@ const data: AdminData = {
     top: [{ name: 'Holly Berry', points: 4200 }, { name: 'Nick Frost', points: 3650 }, { name: 'Ivy Green', points: 2100 }, { name: 'Robin Wren', points: 1800 }],
     recent: [{ at: now() - 40, name: 'Holly Berry', what: 'Cash x1000', points: 100 }, { at: now() - 400, name: 'Ivy Green', what: 'Classic cracker x5', points: 200 }],
     tree: { x: 215.2, y: -870.4, z: 30.1, h: 160 }, board: false, serverTime: now() },
-  snowSettings: { enabled: true, snowOnly: false, metres: 30, maxEach: 2, maxTotal: 40, meltHours: 24, dress: 'builders', rewards: 2, pool: 'snow' },
+  snowSettings: { enabled: true, snowOnly: false, metres: 30, maxEach: 2, maxTotal: 40, meltHours: 24, dress: 'builders', rewards: 2, pool: 'snow', adminRemove: true, crash: true, crashSpeed: 25 },
   snowPools: [{ id: 'snow', label: 'Snowman', rewards: [{ type: 'money', item: 'cash', label: 'Pocket money', min: 50, max: 250, weight: 40 }, { type: 'item', item: 'tree_bauble', label: 'Tree bauble', min: 1, max: 2, weight: 30 }] }],
   snowProps: [{ id: 'hat_crown', off: false, item: 'paper_crown' }, { id: 'hat_cone', off: true, item: '' }],
   snow: { men: [{ id: 's_1', name: 'Holly Berry', stage: 3, likes: 14, x: 210, y: -860, z: 30, at: now() - 4000, worn: 7 }, { id: 's_2', name: 'Nick Frost', stage: 1, likes: 0, x: 220, y: -860, z: 30, at: now() - 60, worn: 0 }], rolling: 1, serverTime: now() },

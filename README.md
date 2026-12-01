@@ -1,6 +1,6 @@
 # Bakery Christmas
 
-**Four Christmas activities for FiveM in one script.** Set everything up in game, with no files to edit. All the models, animations and sounds are included.
+**Four Christmas activities for FiveM in one script.** Set everything up in game, with no files to edit. All the models, animations and sounds are included, and props are as low poly as possible to reduce lag.
 
 | 🎉 [Crackers](#-christmas-crackers) | 📅 [Advent calendar](#-advent-calendar) | 🎄 [Christmas tree](#-christmas-tree) | ⛄ [Snowmen](#-snowmen) |
 | :---: | :---: | :---: | :---: |
@@ -102,6 +102,8 @@ Changed your mind? **X** leaves a snowball behind.
 - Friends can roll the other pieces, and everyone nearby sees it happen
 - A reward for everyone who helped, up to a daily limit
 - Other players can admire it, and it melts after a day
+- Driving into one can destroy it, with a minimum speed you choose
+- Admins can remove any snowman by targeting it
 - Optionally only when there's snow on the ground
 
 ![Seven snowmen, each dressed differently](docs/images/snowmen.jpg)
@@ -121,7 +123,7 @@ Type `/christmas`. Pick an activity on the left, then a tab. Press save and it a
 | 🎉 **Crackers** | Cracker types, loot pools, jokes, the tug of war and where crackers can be placed. See every pull live, and try one against an NPC |
 | 📅 **Advent calendar** | What's behind each door, loot pools, missed doors and the free calendar. See who has opened what |
 | 🎄 **Christmas tree** | Where it stands, goals, donations, rewards, baubles and limits. See the top givers |
-| ⛄ **Snowmen** | What they can wear and whether it costs an item, loot pools, limits and melting. See and remove any snowman |
+| ⛄ **Snowmen** | What they can wear and whether it costs an item, loot pools, limits, melting, vehicle crashes and admin removal. See and remove any snowman |
 
 Every activity has an on/off switch, and a **Defaults** button if you want to start again. To place the tree or its chalkboard, aim at the ground, scroll to turn it and press **E**.
 
@@ -181,7 +183,7 @@ Almost everything is in the admin panel. `config.lua` only has what needs a rest
 - All the text players see
 - How close things are loaded
 
-**Performance.** Props are only loaded while a player is near them, and let go of when they leave. These are the distances you can change:
+**Performance.** Props are kept as low poly as possible to reduce lag. They are only loaded while a player is near them, and let go of when they leave. These are the distances you can change:
 
 | What | Loaded within | Setting |
 | --- | --- | --- |

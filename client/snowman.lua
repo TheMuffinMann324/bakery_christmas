@@ -176,6 +176,7 @@ local function zones(id, b)
     add(T.snowDress, 'fas fa-hat-wizard', function(x) return x.s == #P.stages and x.may end, function() openWardrobe(id) end)
     add(T.snowLike, 'fas fa-heart', function(x) return x.s == #P.stages and not x.mine end, function() act('snowLike', id) end)
     add(T.snowKnock, 'fas fa-hammer', function(x) return x.mine end, function() act('snowKnock', id) end)
+    add(T.snowRemove, 'fas fa-trash', function(x) return x.adm and not x.mine end, function() act('snowRemove', id) end)
 end
 
 local preview                   -- { id, slot, prop }: hovered in the wardrobe
@@ -335,6 +336,68 @@ RegisterNetEvent(RES .. ':client:snow', function(m)
         men[m] = nil
     end
     dirty = true
+end)
+
+-- ---------- driving into one ----------
+
+local LOOK = 0.16               -- seconds ahead: it has to stop being solid before the car gets to it
+local WIDE = 0.45               -- how far a snowman reaches from its middle
+
+-- Whether a point is in the way of a vehicle of these dimensions, or will be a moment from now. Works in its own space,
+-- so it's right for anything from a bike to a lorry, going forwards, backwards or sideways.
+local function inTheWay(veh, lo, hi, m)
+    local p = GetOffsetFromEntityGivenWorldCoords(veh, m.x, m.y, m.z + 0.4)
+    local v = GetEntitySpeedVector(veh, true)
+    if p.z < lo.z - 1.2 or p.z > hi.z + 0.4 then return false end
+    for i = 0, 4 do
+        local t = LOOK * i / 4
+        local x, y = p.x - v.x * t, p.y - v.y * t
+        if x > lo.x - WIDE and x < hi.x + WIDE and y > lo.y - WIDE and y < hi.y + WIDE then return true end
+    end
+    return false
+end
+
+-- Asks the server about one at a time. If it says no, the snowman is built again, solid like before.
+local hits = {}
+
+CreateThread(function()
+    while true do
+        local id = next(hits)
+        if id then
+            if men[id] and not Nui.call('snowCrash', { id = id }).ok and men[id] then
+                drop(id)
+                dirty = true
+            end
+            hits[id] = nil
+        end
+        Wait(300)
+    end
+end)
+
+CreateThread(function()
+    while true do
+        local ped, wait = PlayerPedId(), 500
+        local veh = rules.on and rules.crash and GetVehiclePedIsIn(ped, false) or 0
+        if veh ~= 0 and GetPedInVehicleSeat(veh, -1) == ped then
+            wait = 150
+            local at = GetEntityCoords(veh)
+            local fast = GetEntitySpeed(veh) * 3.6 >= rules.crash
+            local lo, hi
+            for id, b in pairs(built) do
+                local m = men[id]
+                if m and not hits[id] and #(vec(m) - at) < 30.0 then
+                    wait = 0
+                    if fast and not lo then lo, hi = GetModelDimensions(GetEntityModel(veh)) end
+                    if fast and inTheWay(veh, lo, hi, m) then
+                        hits[id] = true
+                        -- the car goes straight through, rather than stopping dead
+                        if alive(b.foot) then SetEntityCollision(b.foot, false, false) end
+                    end
+                end
+            end
+        end
+        Wait(wait)
+    end
 end)
 
 -- ---------- lifting a ball into place ----------

@@ -5,7 +5,7 @@ lua54 'yes'
 name 'bakery_christmas'
 author 'Bakery'
 description 'Christmas activities - crackers to pull with other players, an advent calendar with doors that open, a community tree and snowmen to build'
-version '2.2.0'
+version '2.3.0'
 
 ui_page 'web/dist/index.html'
 

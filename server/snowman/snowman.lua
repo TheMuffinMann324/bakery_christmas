@@ -27,7 +27,8 @@ local function view(m, src)
     local owner = synced[src] and synced[src].owner
     local mine = owner ~= nil and m.owner == owner
     return { id = m.id, x = m.x, y = m.y, z = m.z, h = m.h, s = m.stage, d = m.d, n = m.name, l = m.likes, mine = mine,
-        may = settings().dress == 'anyone' or (owner ~= nil and m.by[owner] ~= nil) }
+        may = settings().dress == 'anyone' or (owner ~= nil and m.by[owner] ~= nil),
+        adm = settings().adminRemove and synced[src] ~= nil and synced[src].admin }
 end
 
 function Snow.broadcast(m, gone)
@@ -42,11 +43,11 @@ function Snow.sync(src)
     local owner = Bridge.getIdentifier(src)
     if not GetPlayerName(src) then return end
     local bucket, out = GetPlayerRoutingBucket(src), {}
-    synced[src] = { owner = owner, bucket = bucket }
+    synced[src] = { owner = owner, bucket = bucket, admin = Bridge.isAdmin(src) }
     for _, m in pairs(Snow.men) do
         if m.bucket == bucket then out[#out + 1] = view(m, src) end
     end
-    TriggerClientEvent('bakery_christmas:client:snowAll', src, out, { on = settings().enabled, snowOnly = settings().snowOnly })
+    TriggerClientEvent('bakery_christmas:client:snowAll', src, out, { on = settings().enabled, snowOnly = settings().snowOnly, crash = settings().crash and settings().crashSpeed or nil })
 end
 
 function Snow.changed()
@@ -371,6 +372,30 @@ function H.snowKnock(src, v)
     if not m then return fail(why) end
     if Bridge.getIdentifier(src) ~= m.owner then return fail(T.snowNotYours) end
     return remove(m) and { ok = true } or fail(T.gone)
+end
+
+-- An admin's target option. What the client was told about being one is only for show.
+function H.snowRemove(src, v)
+    if not settings().adminRemove or not Bridge.isAdmin(src) then return fail(T.noAccess) end
+    local m, why = reach(src, v.id, 5.0)
+    if not m then return fail(why) end
+    return remove(m) and { ok = true } or fail(T.gone)
+end
+
+-- Somebody's car went into it. Whether they're really driving one, that fast and that close is checked here.
+function H.snowCrash(src, v)
+    local s = settings()
+    if not s.enabled or not s.crash then return fail() end
+    local m, ped = type(v.id) == 'string' and Snow.men[v.id], Crackers.ped(src)
+    local veh = ped and GetVehiclePedIsIn(ped, false) or 0
+    if not m or veh == 0 or m.bucket ~= GetPlayerRoutingBucket(src) or GetPedInVehicleSeat(veh, -1) ~= ped then return fail() end
+    local speed = #GetEntityVelocity(veh)
+    -- it has moved on since, by up to about half a second, and may have been slowed by hitting something
+    if speed * 3.6 < s.crashSpeed * 0.6 or #(GetEntityCoords(veh) - at(m)) > 8.0 + speed * 0.5 then return fail() end
+    if not remove(m) then return fail() end
+    -- AddEventHandler('bakery_christmas:snowman:crashed', function(player, id) end)
+    TriggerEvent('bakery_christmas:snowman:crashed', src, m.id)
+    return { ok = true }
 end
 
 -- ---------- melting ----------

@@ -102,8 +102,8 @@ export function SnowSettingsTab() {
   const { data, save, reset } = useAdmin()
   const { draft, dirty, update, discard } = useDraft(data.snowSettings)
   const set = <K extends keyof SnowSettings>(k: K, v: SnowSettings[K]) => update((d) => { d[k] = v })
-  const num = (k: 'metres' | 'maxEach' | 'maxTotal' | 'meltHours' | 'rewards', lo: number, hi: number, step = 1) =>
-    <Stepper value={draft[k]} onChange={(v) => set(k, Math.round(v))} step={step} min={lo} max={hi} />
+  const num = (k: 'metres' | 'maxEach' | 'maxTotal' | 'meltHours' | 'rewards' | 'crashSpeed', lo: number, hi: number, step = 1, unit?: string) =>
+    <Stepper value={draft[k]} onChange={(v) => set(k, Math.round(v))} step={step} min={lo} max={hi} unit={unit} />
   return (
     <div>
       <Toolbar text="Changes apply to everyone as soon as you save."><DefaultsButton what="snowman settings" onReset={() => reset('snowSettings')} /></Toolbar>
@@ -115,6 +115,11 @@ export function SnowSettingsTab() {
         <Row title="Altogether" text="Most snowmen on the server">{num('maxTotal', 1, 100, 5)}</Row>
         <Row title="Melt after" text="Hours (0 = never). Unfinished ones go after half an hour">{num('meltHours', 0, 720, 6)}</Row>
         <Row title="Who can dress one" wide><Segmented value={draft.dress} onChange={(v) => set('dress', v)} options={[{ value: 'builders', label: 'Its builders' }, { value: 'anyone', label: 'Anyone' }]} /></Row>
+      </Group>
+      <Group title="Removing">
+        <Row title="Admins can remove them" text="Adds a target option on every snowman, for admins only. The Live tab can always remove them"><Switch checked={draft.adminRemove} onCheckedChange={(v) => set('adminRemove', v)} /></Row>
+        <Row title="Vehicles destroy them" text="Driving into a snowman knocks it to pieces"><Switch checked={draft.crash} onCheckedChange={(v) => set('crash', v)} /></Row>
+        {draft.crash && <Row title="Slowest crash" text="Slower than this, the vehicle just bumps into it">{num('crashSpeed', 5, 200, 5, 'km/h')}</Row>}
       </Group>
       <Group title="Rewards">
         <Row title="Loot pool" text="One draw for everyone who placed a ball" wide><SelectField value={draft.pool} options={data.snowPools.map((p) => ({ value: p.id, label: p.label }))} onChange={(v) => set('pool', v)} /></Row>

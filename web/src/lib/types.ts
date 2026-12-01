@@ -92,6 +92,7 @@ export interface TreeView {
 
 export interface SnowSettings {
   enabled: boolean; snowOnly: boolean; metres: number; maxEach: number; maxTotal: number; meltHours: number; dress: 'builders' | 'anyone'; rewards: number; pool: string
+  adminRemove: boolean; crash: boolean; crashSpeed: number
 }
 /** Only what differs from on and free. */
 export interface SnowProp { id: string; off: boolean; item: string }

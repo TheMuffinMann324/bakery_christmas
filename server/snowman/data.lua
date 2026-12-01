@@ -12,6 +12,9 @@ Data.register('snowSettings', function(v)
         maxTotal = int(v.maxTotal, 1, 100, d.maxTotal),
         meltHours = int(v.meltHours, 0, 720, d.meltHours),
         dress = v.dress == 'anyone' and 'anyone' or 'builders',
+        adminRemove = bool(v.adminRemove, d.adminRemove),
+        crash = bool(v.crash, d.crash),
+        crashSpeed = int(v.crashSpeed, 5, 200, d.crashSpeed),
         rewards = int(v.rewards, 0, 20, d.rewards),
         pool = str(v.pool, 32, ''),
     }
