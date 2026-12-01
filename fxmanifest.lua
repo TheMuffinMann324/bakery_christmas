@@ -4,8 +4,8 @@ lua54 'yes'
 
 name 'bakery_christmas'
 author 'Bakery'
-description 'Christmas activities - crackers to pull with other players, an advent calendar with doors that open, and a community tree'
-version '2.1.0'
+description 'Christmas activities - crackers to pull with other players, an advent calendar with doors that open, a community tree and snowmen to build'
+version '2.2.0'
 
 ui_page 'web/dist/index.html'
 
@@ -14,12 +14,14 @@ files {
     'web/dist/board.html',
     'web/dist/assets/*',
     'web/dist/props/*',
+    'web/dist/props/snow/*',
     'web/dist/sounds/*',
 }
 
 data_file 'DLC_ITYP_REQUEST' 'stream/bcc_props.ytyp'
 data_file 'DLC_ITYP_REQUEST' 'stream/bad_props.ytyp'
 data_file 'DLC_ITYP_REQUEST' 'stream/bct_props.ytyp'
+data_file 'DLC_ITYP_REQUEST' 'stream/bcs_props.ytyp'
 
 shared_scripts {
     '@ox_lib/init.lua',
@@ -28,6 +30,8 @@ shared_scripts {
     'shared/props.lua',
     'shared/advent.lua',
     'shared/tree.lua',
+    'shared/snowman.lua',
+    'shared/snowman_more.lua',
 }
 
 client_scripts {
@@ -41,6 +45,7 @@ client_scripts {
     'client/crackers/debug.lua',
     'client/advent.lua',
     'client/tree.lua',
+    'client/snowman.lua',
     'client/main.lua',
 }
 
@@ -57,6 +62,8 @@ server_scripts {
     'server/advent/advent.lua',
     'server/tree/data.lua',
     'server/tree/tree.lua',
+    'server/snowman/data.lua',
+    'server/snowman/snowman.lua',
     'server/admin.lua',
     'server/main.lua',
 }

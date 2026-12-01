@@ -153,7 +153,7 @@ end
 
 local function free()
     local ped = PlayerPedId()
-    return not busy and not AdventView.open and not Session.pull and not Session.grab and not Hold.placing and not Nui.admin
+    return not busy and not SnowView.rolling and not SnowView.dressing and not SnowView.lifting and not AdventView.open and not Session.pull and not Session.grab and not Hold.placing and not Nui.admin
         and not IsEntityDead(ped) and not IsPedInAnyVehicle(ped, true) and not Bridge.isBlocked()
 end
 

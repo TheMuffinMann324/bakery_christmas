@@ -1,5 +1,6 @@
 // Browser-only stand-ins for the game, so the UI can be worked on with `npm run dev`.
-import type { AdminData, Reward } from './types'
+import type { AdminData, Reward, SnowView } from './types'
+import { WARDROBE } from './wardrobe'
 
 const r = (type: Reward['type'], item: string, label: string, min: number, max: number, weight: number, prop: string, jackpot = false, to: Reward['to'] = 'winner'): Reward =>
   ({ type, item, label, min, max, weight, to, prop, jackpot })
@@ -67,7 +68,13 @@ const data: AdminData = {
     top: [{ name: 'Holly Berry', points: 4200 }, { name: 'Nick Frost', points: 3650 }, { name: 'Ivy Green', points: 2100 }, { name: 'Robin Wren', points: 1800 }],
     recent: [{ at: now() - 40, name: 'Holly Berry', what: 'Cash x1000', points: 100 }, { at: now() - 400, name: 'Ivy Green', what: 'Classic cracker x5', points: 200 }],
     tree: { x: 215.2, y: -870.4, z: 30.1, h: 160 }, board: false, serverTime: now() },
+  snowSettings: { enabled: true, snowOnly: false, metres: 30, maxEach: 2, maxTotal: 40, meltHours: 24, dress: 'builders', rewards: 2, pool: 'snow' },
+  snowPools: [{ id: 'snow', label: 'Snowman', rewards: [{ type: 'money', item: 'cash', label: 'Pocket money', min: 50, max: 250, weight: 40 }, { type: 'item', item: 'tree_bauble', label: 'Tree bauble', min: 1, max: 2, weight: 30 }] }],
+  snowProps: [{ id: 'hat_crown', off: false, item: 'paper_crown' }, { id: 'hat_cone', off: true, item: '' }],
+  snow: { men: [{ id: 's_1', name: 'Holly Berry', stage: 3, likes: 14, x: 210, y: -860, z: 30, at: now() - 4000, worn: 7 }, { id: 's_2', name: 'Nick Frost', stage: 1, likes: 0, x: 220, y: -860, z: 30, at: now() - 60, worn: 0 }], rolling: 1, serverTime: now() },
 }
+
+export const snowView = (): SnowView => ({ id: 's_1', worn: { hat: 'top', eyes: 'coal', nose: 'carrot' }, slots: WARDROBE.map((s) => ({ ...s, props: s.props.map((p) => ({ ...p, item: p.id === 'crown' ? 'paper_crown' : undefined })) })) })
 
 export const treeView = {
   total: 18450, stage: 2, ended: false,
@@ -82,6 +89,9 @@ export function mockCall(name: string, args?: any): unknown {
     case 'admin:live': return { ...structuredClone(data.live), serverTime: now() }
     case 'admin:adventLive': return structuredClone(data.advent)
     case 'admin:treeLive': return { ...structuredClone(data.tree), serverTime: now() }
+    case 'admin:snowLive': return { ...structuredClone(data.snow), serverTime: now() }
+    case 'admin:snowRemove': data.snow.men = data.snow.men.filter((m) => m.id !== args.id); return { ok: true, value: structuredClone(data.snow) }
+    case 'admin:snowClear': data.snow.men = []; return { ok: true, value: structuredClone(data.snow) }
     case 'admin:adventDay': data.advent.debugDay = args?.day ?? null; return { ok: true, value: structuredClone(data.advent) }
     case 'admin:adventReset': return { ok: true, value: structuredClone(data.advent) }
     case 'admin:save': (data as any)[args.section] = args.value; return { ok: true, value: structuredClone(args.value) }

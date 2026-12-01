@@ -32,7 +32,8 @@ export interface DebugState { on: boolean; outcome: 'random' | 'win' | 'lose'; n
 
 export interface AdminData { settings: Settings; crackers: Cracker[]; pools: Pool[]; jokes: Joke[]; live: LiveData; debug: DebugState; debugAllowed: boolean
   adventSettings: AdventSettings; adventDoors: AdventDoor[]; adventPools: AdventPool[]; advent: AdventLiveData
-  treeSettings: TreeSettings; treeGoals: TreeGoal[]; treeDonations: TreeDonation[]; treePools: AdventPool[]; tree: TreeLiveData }
+  treeSettings: TreeSettings; treeGoals: TreeGoal[]; treeDonations: TreeDonation[]; treePools: AdventPool[]; tree: TreeLiveData
+  snowSettings: SnowSettings; snowPools: AdventPool[]; snowProps: SnowProp[]; snow: SnowLiveData }
 
 // ---------- advent calendar ----------
 
@@ -86,4 +87,17 @@ export interface TreeView {
   goals: { label: string; points: number }[]
   donations: { id: string; type: 'item' | 'money'; item?: string; label: string; unit: number; points: number; max: number }[]
   mine: { today: number; cap: number }
+}
+
+// ---------- snowmen ----------
+
+export interface SnowSettings {
+  enabled: boolean; snowOnly: boolean; metres: number; maxEach: number; maxTotal: number; meltHours: number; dress: 'builders' | 'anyone'; rewards: number; pool: string
+}
+/** Only what differs from on and free. */
+export interface SnowProp { id: string; off: boolean; item: string }
+export interface SnowLiveData { men: { id: string; name: string; stage: number; likes: number; x: number; y: number; z: number; at: number; worn: number }[]; rolling: number; serverTime: number }
+export interface SnowView {
+  id: string; worn: Record<string, string>
+  slots: { id: string; label: string; props: { id: string; label: string; item?: string; lit?: boolean }[] }[]
 }

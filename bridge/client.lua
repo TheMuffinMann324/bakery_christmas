@@ -25,6 +25,11 @@ function Bridge.isBlocked()
     return s.isCuffed or s.isDead or s.dead or false
 end
 
+-- A player who was crouching to roll a snowball stands up again. Set your own walking style here if you save one.
+function Bridge.restoreWalk(ped)
+    ResetPedMovementClipset(ped, 0.5)
+end
+
 -- ---------- targeting ----------
 -- Options go through kq_link, so they use whatever target it's set up for. Zones rather than entities: ox_target ignores
 -- options added to a player's ped, and small props have nothing for its raycast to hit.

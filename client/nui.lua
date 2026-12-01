@@ -57,7 +57,7 @@ local function setAdmin(open)
     Nui.admin = open
     if open then Nui.images() end
     -- the calendar may have opened from the panel: the mouse is its now
-    local mouse = open or AdventView.open ~= nil
+    local mouse = open or AdventView.open ~= nil or SnowView.dressing
     SetNuiFocus(mouse, mouse)
     Nui.send('admin', { open = open })
 end

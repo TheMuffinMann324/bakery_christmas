@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { call } from '@/lib/nui'
-import { list, type AdminData, type AdventDoor, type AdventPool, type LiveData, type Pool, type Recent, type RewardSet, type TreeGoal, type TreeLiveData, type TreeSettings } from '@/lib/types'
+import { list, type AdminData, type AdventDoor, type AdventPool, type LiveData, type Pool, type Recent, type RewardSet, type SnowLiveData, type TreeGoal, type TreeLiveData, type TreeSettings } from '@/lib/types'
 import { toast } from '@/components/common'
 
-type Section = 'settings' | 'crackers' | 'pools' | 'jokes' | 'adventSettings' | 'adventDoors' | 'adventPools' | 'treeSettings' | 'treeGoals' | 'treeDonations' | 'treePools'
+type Section = 'settings' | 'crackers' | 'pools' | 'jokes' | 'adventSettings' | 'adventDoors' | 'adventPools' | 'treeSettings' | 'treeGoals' | 'treeDonations' | 'treePools' | 'snowSettings' | 'snowPools' | 'snowProps'
 
 interface Ctx {
   data: AdminData
@@ -27,6 +27,10 @@ export function treeLive(t: TreeLiveData | undefined): TreeLiveData {
   return { ...(t as TreeLiveData), top: list(t?.top), recent: list(t?.recent) }
 }
 
+export function snowLive(s: SnowLiveData | undefined): SnowLiveData {
+  return { rolling: s?.rolling ?? 0, serverTime: s?.serverTime ?? 0, men: list(s?.men) }
+}
+
 function normalise(d: AdminData): AdminData {
   return {
     ...d, live: live(d.live), crackers: list(d.crackers), jokes: list(d.jokes),
@@ -38,6 +42,9 @@ function normalise(d: AdminData): AdminData {
     treePools: list<AdventPool>(d.treePools).map((x) => ({ ...x, rewards: list(x.rewards) })),
     treeSettings: d.treeSettings ? { ...d.treeSettings, top: reward(d.treeSettings.top) } : (undefined as unknown as TreeSettings),
     tree: treeLive(d.tree),
+    snowPools: list<AdventPool>(d.snowPools).map((x) => ({ ...x, rewards: list(x.rewards) })),
+    snowProps: list(d.snowProps),
+    snow: snowLive(d.snow),
   }
 }
 

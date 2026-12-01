@@ -54,6 +54,47 @@ function DB.init()
             `name` VARCHAR(64) NOT NULL, PRIMARY KEY (`round`, `slot`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ]])
+    -- snowmen, who liked them, and the rewards each character has had today
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `christmas_snowmen` (
+            `id` VARCHAR(32) NOT NULL, `data` LONGTEXT NOT NULL, PRIMARY KEY (`id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ]])
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `christmas_snow_likes` (
+            `id` VARCHAR(32) NOT NULL, `owner` VARCHAR(80) NOT NULL, PRIMARY KEY (`id`, `owner`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ]])
+    MySQL.query.await([[
+        CREATE TABLE IF NOT EXISTS `christmas_snow_claims` (
+            `owner` VARCHAR(80) NOT NULL, `day` CHAR(10) NOT NULL, `n` TINYINT UNSIGNED NOT NULL, PRIMARY KEY (`owner`, `day`, `n`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ]])
+end
+
+-- ---------- snowmen ----------
+
+function DB.snowmen() return MySQL.query.await('SELECT id, data FROM christmas_snowmen') or {} end
+
+function DB.snowSave(id, data)
+    MySQL.query.await('INSERT INTO christmas_snowmen (id, data) VALUES (?, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)', { id, json.encode(data) })
+end
+
+function DB.snowDelete(id)
+    MySQL.query.await('DELETE FROM christmas_snowmen WHERE id = ?', { id })
+    MySQL.query.await('DELETE FROM christmas_snow_likes WHERE id = ?', { id })
+end
+
+function DB.snowLikes(id) return tonumber(MySQL.scalar.await('SELECT COUNT(*) FROM christmas_snow_likes WHERE id = ?', { id })) or 0 end
+
+-- True only for the call that added the row.
+function DB.snowLike(id, owner)
+    return (MySQL.update.await('INSERT IGNORE INTO christmas_snow_likes (id, owner) VALUES (?, ?)', { id, owner }) or 0) > 0
+end
+
+-- True only for the call that took the day's nth reward.
+function DB.snowClaim(owner, day, n)
+    return (MySQL.update.await('INSERT IGNORE INTO christmas_snow_claims (owner, day, n) VALUES (?, ?, ?)', { owner, day, n }) or 0) > 0
 end
 
 -- ---------- community tree ----------

@@ -77,6 +77,7 @@ CreateThread(function()
     Data.load()
     Crackers.load()
     Tree.load()
+    Snow.load()
     RegisterItems()
     ready = true
     local n = 0
@@ -129,7 +130,7 @@ local function register(prefix, tables, fn)
 end
 
 local acting = {}           -- one action at a time per player: inventories can yield half way through
-register('', { Crackers.handlers, Advent.handlers, Tree.handlers }, function(src, name, handler, payload)
+register('', { Crackers.handlers, Advent.handlers, Tree.handlers, Snow.handlers }, function(src, name, handler, payload)
     if not ready or acting[src] or not allowed(src, name, 250) then return { ok = false } end
     acting[src] = true
     local res = guarded(name, src, handler, type(payload) == 'table' and payload or {})
@@ -138,8 +139,8 @@ register('', { Crackers.handlers, Advent.handlers, Tree.handlers }, function(src
 end)
 
 local writing = false
-local writes = { save = true, reset = true, removePlaced = true, removeAll = true, treePlace = true, treeRemove = true, treeNew = true, treeAdd = true, treeStage = true }
-register('admin:', { Admin.handlers, Debug.handlers, Advent.admin, Tree.admin }, function(src, name, handler, payload)
+local writes = { save = true, reset = true, removePlaced = true, removeAll = true, treePlace = true, treeRemove = true, treeNew = true, treeAdd = true, treeStage = true, snowRemove = true, snowClear = true }
+register('admin:', { Admin.handlers, Debug.handlers, Advent.admin, Tree.admin, Snow.admin }, function(src, name, handler, payload)
     if not Bridge.isAdmin(src) then return { ok = false, error = 'No access.' } end
     if not ready then return { ok = false, error = 'Starting up.' } end
     if not allowed(src, 'admin:' .. name, 200) then return { ok = false, error = 'Slow down.' } end
@@ -158,6 +159,7 @@ AddEventHandler('playerDropped', function()
     Debug.players[src] = nil
     Advent.forget(src)
     Tree.forget(src)
+    Snow.forget(src)
     throttle[src], acting[src] = nil, nil
 end)
 
@@ -168,5 +170,6 @@ AddEventHandler('onResourceStop', function(name)
         local state = Player(tonumber(id)).state
         state:set('bccHold', nil, true)
         state:set('bccCrown', nil, true)
+        state:set('bcsRoll', nil, true)
     end
 end)

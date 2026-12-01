@@ -21,7 +21,8 @@ end
 H.getData = function(src)
     return { debugAllowed = Config.Debug == true, debug = Debug.view(src), settings = Data.settings, crackers = Data.crackers, pools = Data.pools, jokes = Data.jokes,
         adventSettings = Data.adventSettings, adventDoors = Data.adventDoors, adventPools = Data.adventPools, live = live(), advent = Advent.admin.adventLive(src),
-        treeSettings = Data.treeSettings, treeGoals = Data.treeGoals, treeDonations = Data.treeDonations, treePools = Data.treePools, tree = Tree.admin.treeLive() }
+        treeSettings = Data.treeSettings, treeGoals = Data.treeGoals, treeDonations = Data.treeDonations, treePools = Data.treePools, tree = Tree.admin.treeLive(),
+        snowSettings = Data.snowSettings, snowPools = Data.snowPools, snowProps = Data.snowProps, snow = Snow.admin.snowLive() }
 end
 
 H.live = live
@@ -31,6 +32,7 @@ local function changed(section, value)
     if section == 'settings' then TriggerClientEvent('bakery_christmas:client:settings', -1, Data.public()) end
     if section == 'crackers' or section == 'settings' or section == 'adventSettings' or section == 'treeSettings' then RegisterItems() end
     if section == 'treeGoals' or section == 'treeSettings' then Tree.changed() end
+    if section == 'snowSettings' then Snow.changed() end
     return { ok = true, value = value }
 end
 

@@ -44,7 +44,10 @@ Config.Admin = {
 -- ============================================================
 -- Commands and keys
 -- ============================================================
+Config.SnowDebugCommand = 'snowdebug'       -- admins only: the snowball you're rolling is big enough straight away
+
 Config.Commands = {
+    snowman = 'snowman',            -- starts rolling a snowball
     advent = 'advent',              -- holds up your advent calendar, or hands you one if that's switched on ('' = no command)
     crown = 'crown',                -- takes your paper crown off ('' = no command)
     claim = 'crackerclaim',         -- collects prizes you had no room for ('' = no command)
@@ -86,6 +89,13 @@ Config.Tree = {
     hang = { dict = 'mp_common', clip = 'givetake1_a', ms = 1300 },
 }
 
+Config.Snow = {
+    distance = 80.0,                -- snowmen are spawned (locally) this close
+    rollDistance = 60.0,            -- and snowballs other players are rolling this close
+    lightDistance = 30.0,           -- what glows lights up the snow round it this close (0 = never)
+    maxLights = 24,                 -- at most this many lights at once, the nearest snowmen's first
+}
+
 Config.Animations = {
     dict = 'bcc_anims',             -- stream/bcc_anims.ycd (made for both freemode skeletons)
     place = { dict = 'anim@mp_snowball', clip = 'pickup_snowball', ms = 900 },
@@ -112,6 +122,12 @@ Config.Text = {
     treeDone = 'The tree is finished! Thank you for helping.', treeFull = 'There\'s no room left on the tree.', treeHung = 'You hung a bauble on the tree.',
     treeCap = 'You\'ve given as much as you can today.', treeNoMoney = 'You can\'t afford that.', treeNoItem = 'You don\'t have enough of that.',
     treeGave = 'Thank you! That\'s %d points for the tree.', treeNothing = 'Nothing for you to collect yet.', treeCollected = 'You collected %d tree reward(s).',
+    snowDress = 'Dress the snowman', snowLike = 'Admire the snowman', snowKnock = 'Knock it down', snowPutOn = 'Put your snowball on',
+    snowOff = 'Snowmen are switched off.', snowMany = 'You have as many snowmen as you can look after.', snowFull = 'There are enough snowmen around already.',
+    snowSmall = 'It isn\'t big enough yet. Keep rolling!', snowNear = 'Take it to the snowman it\'s for.', snowClose = 'Too close to another snowman.',
+    snowUnfinished = 'It isn\'t finished yet.', snowNotYours = 'That isn\'t your snowman.', snowArms = 'It needs arms to hold that.', snowItem = 'You need this for that: %s.',
+    snowOwn = 'You built that one!', snowLiked = 'You\'ve already admired this one.', snowThanks = 'What a lovely snowman.', snowReward = 'Lovely snowman! You got: %s.',
+    snowWeather = 'There\'s no snow to roll.', snowInside = 'You need to be outside.', snowLevel = 'The ground isn\'t level here.',
     treeStage = 'The Christmas tree reached %s!', treeStar = 'The Christmas tree is finished! Everyone who helped can collect a reward there.',
 }
 
@@ -289,3 +305,28 @@ Config.Defaults.treePools = {
         { type = 'item', item = 'tree_bauble',  label = 'Tree bauble',     min = 1, max = 3, weight = 30 },
     } },
 }
+
+-- ---------- snowmen ----------
+
+Config.Defaults.snowSettings = {
+    enabled = true,
+    snowOnly = false,               -- only while there's snow on the ground (XMAS weather)
+    metres = 30,                    -- how far a snowball is rolled to be big enough for the bottom of a snowman
+    maxEach = 2,                    -- snowmen one character can have standing
+    maxTotal = 40,
+    meltHours = 24,                 -- they melt after this long (0 = never)
+    dress = 'builders',             -- who can dress one: 'builders' or 'anyone'
+    rewards = 2,                    -- rewards a character can get a day, one for each snowman they helped finish
+    pool = 'snow',
+}
+
+Config.Defaults.snowPools = {
+    { id = 'snow', label = 'Snowman', rewards = {
+        { type = 'money', item = 'cash',        label = 'Pocket money',    min = 50, max = 250, weight = 40 },
+        { type = 'item', item = 'cracker_red',  label = 'Classic cracker', min = 1, max = 1, weight = 30 },
+        { type = 'item', item = 'tree_bauble',  label = 'Tree bauble',     min = 1, max = 2, weight = 30 },
+    } },
+}
+
+-- Everything to dress one with is free unless it's changed here or in the panel: { id = 'hat_top', off = false, item = 'top_hat' }
+Config.Defaults.snowProps = {}

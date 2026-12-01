@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { emit, isNui, useNuiEvent } from '@/lib/nui'
 import { cn } from '@/lib/utils'
 import { play, preload, strain } from '@/lib/audio'
-import type { AdventView, BarState, ResultState, TreeView, TugState } from '@/lib/types'
-import { treeView } from '@/lib/mock'
+import type { AdventView, BarState, ResultState, SnowView, TreeView, TugState } from '@/lib/types'
+import { snowView, treeView } from '@/lib/mock'
 import Panel from '@/admin/Panel'
 import Advent from '@/overlays/Advent'
+import Wardrobe from '@/overlays/Snow'
 import TreeGive from '@/overlays/Tree'
 import { Bar, Result, Tug } from '@/overlays/Overlays'
 
@@ -16,6 +17,7 @@ export default function App() {
   const [tug, setTug] = useState<TugState | null>(null)
   const [tap, setTap] = useState(0)
   const [advent, setAdvent] = useState<AdventView | null>(null)
+  const [snow, setSnow] = useState<SnowView | null>(null)
   const [tree, setTree] = useState<TreeView | null>(null)
   const [result, setResult] = useState<(ResultState & { key: number }) | null>(null)
 
@@ -24,6 +26,7 @@ export default function App() {
   useNuiEvent<{ hidden: boolean }>('adminHide', (d) => setHidden(!!d?.hidden))
   useNuiEvent<AdventView | undefined>('advent', (d) => setAdvent(d ?? null))
   useNuiEvent<TreeView | undefined>('tree', (d) => setTree(d ?? null))
+  useNuiEvent<SnowView | undefined>('snow', (d) => setSnow(d ?? null))
   useNuiEvent<BarState | undefined>('bar', (d) => setBar(d ?? null))
   useNuiEvent<TugState | undefined>('tug', (d) => { setTug(d ?? null); setTap(0) })
   useNuiEvent<{ tension: number; pos: number }>('tugUpdate', (d) => setTug((t) => (t ? { ...t, ...d } : t)))
@@ -36,11 +39,12 @@ export default function App() {
     <div className={isNui ? '' : 'min-h-full bg-[radial-gradient(ellipse_at_30%_20%,#3a3d44,#0b0c0f_70%)]'}>
       {advent && <Advent initial={advent} />}
       {tree && !admin && <TreeGive initial={tree} />}
+      {snow && !admin && <Wardrobe key={snow.id} initial={snow} />}
       {bar && (!admin || hidden) && !advent && <Bar state={bar} />}
       {tug && <Tug state={tug} tap={tap} />}
       {result && <Result key={result.key} state={result} onDone={() => setResult(null)} />}
       {admin && <div className={hidden ? 'hidden' : undefined}><Panel /></div>}
-      {!isNui && <DevBar set={{ setAdmin, setBar, setTug, setResult, setAdvent, setTree }} />}
+      {!isNui && <DevBar set={{ setAdmin, setBar, setTug, setResult, setAdvent, setTree, setSnow }} />}
     </div>
   )
 }
@@ -52,6 +56,7 @@ function DevBar({ set }: { set: Record<string, (v: any) => void> }) {
     setCur(name)
     set.setAdmin(name === 'admin')
     set.setTree(name === 'tree' ? treeView : null)
+    set.setSnow(name === 'snow' ? snowView() : null)
     set.setAdvent(name === 'advent' ? { day: 8, left: 18730, opened: 6, bonus: false, states: Array.from({ length: 24 }, (_, i) => (i < 6 ? 'opened' : i < 8 ? 'ready' : 'locked')) } : null)
     if (name === 'advent') window.setTimeout(() => { emit('adventHover', { day: 8, state: 'ready' }); emit('adventPrize', { day: 7, note: 'Nearly halfway!', prizes: [{ type: 'money', item: 'cash', label: 'Pocket money', amount: 140 }, { type: 'item', item: 'cracker_yoyo', label: 'Yo-yo', amount: 1 }], bonus: [{ type: 'item', item: 'cracker_ring', label: 'Ruby ring', amount: 1 }] }) }, 300)
     set.setBar(name === 'bar' ? { title: 'Good spot', keys: [['E', 'Put it here'], ['Scroll', 'Turn'], ['X', 'Back']], level: 'ok' }
@@ -65,7 +70,7 @@ function DevBar({ set }: { set: Record<string, (v: any) => void> }) {
   }
   return (
     <div className="fixed top-2 left-2 z-[100] flex gap-1 rounded-md bg-black/70 p-1">
-      {['admin', 'advent', 'tree', 'bar', 'tug', 'result', 'lose'].map((n) => (
+      {['admin', 'advent', 'tree', 'snow', 'bar', 'tug', 'result', 'lose'].map((n) => (
         <button key={n} onClick={() => show(n)} className={cn('rounded px-2 py-1 text-[10px] font-bold uppercase', cur === n ? 'bg-white text-black' : 'text-white/60')}>{n}</button>
       ))}
     </div>

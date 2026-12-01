@@ -180,7 +180,7 @@ export function AdventPools() {
 
 /** An activity's own loot pools (calendar, tree). usedBy: what draws from a pool, for the list and the warning. */
 export function LootPools({ section, usedBy, text, what, empty }: {
-  section: 'adventPools' | 'treePools'; usedBy: (id: string) => string[]; text: string; what: string; empty: string
+  section: 'adventPools' | 'treePools' | 'snowPools'; usedBy: (id: string) => string[]; text: string; what: string; empty: string
 }) {
   const { data, save, reset } = useAdmin()
   const { draft, dirty, update, discard } = useDraft(data[section])

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { CalendarDays, PartyPopper, TreePine, X } from 'lucide-react'
+import { CalendarDays, PartyPopper, Snowflake, TreePine, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { isNui, nui } from '@/lib/nui'
 import { Button } from '@/components/ui/button'
@@ -8,6 +8,7 @@ import { AdminProvider } from './store'
 import { AdventDebug, AdventDoors, AdventLive, AdventPools, AdventSettingsTab } from './Advent'
 import Pools from './Pools'
 import { TreeDebug, TreeDonations, TreeGivers, TreeGoals, TreeLive, TreePools, TreeSettingsTab } from './Tree'
+import { SnowLive, SnowPools, SnowSettingsTab, SnowWardrobe } from './Snow'
 import { Crackers, DebugSection, Jokes, Live, SettingsSection } from './Sections'
 
 // Every activity is a button in the sidebar, with its own tabs inside the card. debug tabs need Config.Debug.
@@ -38,6 +39,12 @@ const ACTIVITIES: Activity[] = [
     { id: 'pools', label: 'Loot pools', view: () => <TreePools /> },
     { id: 'settings', label: 'Settings', view: () => <TreeSettingsTab /> },
     { id: 'debug', label: 'Debug', view: () => <TreeDebug />, debug: true },
+  ] },
+  { id: 'snow', label: 'Snowmen', icon: Snowflake, tabs: [
+    { id: 'live', label: 'Live', view: () => <SnowLive /> },
+    { id: 'wardrobe', label: 'Wardrobe', view: () => <SnowWardrobe /> },
+    { id: 'pools', label: 'Loot pools', view: () => <SnowPools /> },
+    { id: 'settings', label: 'Settings', view: () => <SnowSettingsTab /> },
   ] },
 ]
 

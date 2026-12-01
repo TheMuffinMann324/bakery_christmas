@@ -1,6 +1,6 @@
 # Bakery Christmas
 
-Three Christmas activities for FiveM: **crackers**, an **advent calendar** and a **community Christmas tree**. Everything is set up in game from one admin panel, and all models, animations and sounds are included.
+Four Christmas activities for FiveM: **crackers**, an **advent calendar**, a **community Christmas tree** and **snowman building**. Everything is set up in game from one admin panel, and all models, animations and sounds are included.
 
 ---
 
@@ -57,14 +57,34 @@ Use a **Tree bauble** near the tree to hang it. Baubles are won from crackers an
 
 ---
 
+## Snowmen
+
+Roll a snowball and watch it grow as you walk. Three balls make a snowman, and friends can roll the other pieces. Then dress it up: there are 276 things to choose from, and 73 of them light up.
+
+![Seven snowmen, each dressed differently](docs/images/snowmen.jpg)
+
+*Rendered from the included models.*
+
+<p align="center"><img src="docs/images/wardrobe.jpg" alt="The wardrobe, with hats to choose from and a filter for the ones that light up" width="300"></p>
+
+**How to play**
+
+1. Type `/snowman` and walk to roll the snowball bigger.
+2. Press **E** to set down the bottom. Roll a body and a head the same way, and press **E** beside it to lift them on.
+3. Target the finished snowman and pick **Dress the snowman**. Hover to try something on, click to keep it.
+
+Everyone who placed a ball gets a reward, up to a daily limit. Other players can admire it, and it melts after a day. **X** leaves a snowball behind.
+
+---
+
 ## Admin panel
 
 Type `/christmas` to open it. Pick an activity on the left, then a tab. Changes save straight away, with no restart.
 
-| Crackers | Advent calendar | Christmas tree |
-| :---: | :---: | :---: |
-| ![The crackers page of the admin panel](docs/images/admin-crackers.png) | ![The advent calendar page of the admin panel](docs/images/admin-advent.png) | ![The Christmas tree page of the admin panel](docs/images/admin-tree.png) |
-| Crackers, loot pools, jokes and a live view of every pull | What's behind each door, loot pools and who has opened what | Placing the tree, goals, donations and rewards |
+| Crackers | Advent calendar | Christmas tree | Snowmen |
+| :---: | :---: | :---: | :---: |
+| ![The crackers page of the admin panel](docs/images/admin-crackers.png) | ![The advent calendar page of the admin panel](docs/images/admin-advent.png) | ![The Christmas tree page of the admin panel](docs/images/admin-tree.png) | ![The snowmen page of the admin panel](docs/images/admin-snowmen.png) |
+| Crackers, loot pools, jokes and a live view of every pull | What's behind each door, loot pools and who has opened what | Placing the tree, goals, donations and rewards | Every snowman, what they can wear, loot pools and limits |
 
 To place the tree or its chalkboard, aim at the ground. Scroll turns it and **E** places it.
 
@@ -106,6 +126,7 @@ Then copy `install/images` into your inventory's image folder.
 | Command | What it does |
 | --- | --- |
 | `/advent` | Hold up your advent calendar |
+| `/snowman` | Start rolling a snowball |
 | `/crown` | Take off your paper crown |
 | `/crackerclaim` | Collect prizes that didn't fit in your inventory |
 | `/christmas` | Open the admin panel (admins only) |
@@ -116,7 +137,7 @@ Then copy `install/images` into your inventory's image folder.
 
 Almost everything is in the admin panel. `config.lua` only holds what needs a restart, like command names, keys and draw distances. Each option has a comment.
 
-**Testing on your own:** set `Config.Debug = true` and restart. Admins can then pull crackers against an NPC, change the calendar's date and add points to the tree. Keep it off on a live server, because the prizes are real.
+**Testing on your own:** set `Config.Debug = true` and restart. Admins can then pull crackers against an NPC, change the calendar's date, add points to the tree and finish a snowball straight away with `/snowdebug`. Keep it off on a live server, because the prizes are real.
 
 ---
 
@@ -128,6 +149,7 @@ Almost everything is in the admin panel. `config.lua` only holds what needs a re
 | Using an item does nothing | Check the folder is named `bakery_christmas` |
 | No target option | Check targeting is set up in kq_link |
 | No access to `/christmas` | Add the `add_ace` line from step 2 |
+| The frame rate drops near lots of lit snowmen | Lower `Config.Snow.maxLights` in `config.lua`, or the number of snowmen in the panel |
 | The chalkboard is blank | Walk closer. It only draws within 30 m |
 
 ---
